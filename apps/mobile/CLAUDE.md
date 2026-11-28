@@ -187,4 +187,12 @@ Phase 5 scaffold is in place:
   `google-services.json` next to `app.config.ts`, which adds it only when present. Without them
   the app reports notifications as not configured instead of failing.
 
+- Releases: `expo-updates` with a `fingerprint` runtime version; every push to `main` becomes an
+  over-the-air update on the `preview` channel, or a new APK when the native fingerprint changed
+  (`docs/deployment.md`, Mobile releases). A native resource a config plugin copies without the
+  fingerprint seeing it goes in `fingerprint.config.js`.
+- Icons are exported from `assets/logo.svg`: `icon.png`, the adaptive foreground and monochrome
+  layers, `splash-icon.png`, `favicon.png`, and the white `notification-icon.png` Android shows in
+  the status bar.
+
 Still missing: nothing from Phase 6. Delivery (Phase 7) and a pass on a real Android device.

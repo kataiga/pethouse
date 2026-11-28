@@ -127,8 +127,30 @@ project (`eas credentials`); nothing about FCM is configured on the API.
 - The MinIO host chosen for `S3_ENDPOINT` → MinIO's S3 port (9000), with request bodies up to
   15 MB (the largest accepted photo).
 
-## Mobile builds
+## Mobile releases
 
 `apps/mobile/eas.json` points the `preview` and `production` profiles at
 `https://api.pethouse.kataiga.fr` through `EXPO_PUBLIC_API_URL`. The internal APK is the
-`preview` profile: `eas build --profile preview --platform android`.
+`preview` profile, installed from the build page on expo.dev.
+
+The `release` job of `.github/workflows/mobile.yml` ships every push to `main` that touches the
+app, after lint, typecheck and tests passed. It needs an `EXPO_TOKEN` repository secret (an
+expo.dev access token).
+
+1. It resolves the app's **native fingerprint** (`runtimeVersion` policy `fingerprint`): a hash of
+   everything native — dependencies with native code, the SDK, `app.json`, the icons.
+   `fingerprint.config.js` adds the resources a config plugin copies that the hash does not see
+   on its own.
+2. If a `preview` build of that fingerprint exists (finished or still building), the JavaScript is
+   published with `eas update --channel preview`. Installed apps download it on their next launch
+   and run it on the launch after.
+3. Otherwise no installed app can run that JavaScript: it starts `eas build --profile preview`
+   (without waiting), and the new APK has to be installed by hand.
+
+An update reaches only the builds of its exact fingerprint, so a phone never runs JavaScript
+expecting native code it does not have. If an update crashes at startup, `expo-updates` falls back
+to the previous one on its own. To withdraw one, `eas update:rollback` (or republish from the
+update's page on expo.dev).
+
+An update that calls a new endpoint needs the API that serves it deployed first: the app on the
+phones follows `main` within minutes, the API follows its image tag in the GitOps repository.
