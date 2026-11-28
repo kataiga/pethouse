@@ -7,6 +7,12 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/02fa05bc-7537-4bf0-8d29-5c70b1df6826"
+    },
     "scheme": "pethouse",
     "ios": {
       "supportsTablet": true,
@@ -16,7 +22,8 @@
       "package": "fr.kataiga.pethouse",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B1A1C"
+        "backgroundColor": "#0B1A1C",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png"
       }
     },
     "web": {
@@ -49,6 +56,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "color": "#4FC1B6",
           "defaultChannel": "routines"
         }

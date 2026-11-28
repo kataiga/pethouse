@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" ><g transform="translate(512 512) scale(1) translate(-512 -420)">
+  <defs><clipPath id="tank"><rect x="318" y="416" width="388" height="348" rx="38"/></clipPath></defs>
+  <g clip-path="url(#tank)">
+    <path d="M300,560 q45,-34 90,0 t90,0 t90,0 t90,0 t90,0 V790 H300 Z" fill="#4FC1B6"/>
+    <g transform="translate(496 664) scale(1.4)">
+      <path d="M-70,0 C-40,-46 40,-46 62,0 C40,46 -40,46 -70,0 Z" fill="#0B1A1C"/>
+      <path d="M58,0 L104,-34 L96,0 L104,34 Z" fill="#0B1A1C"/>
+      <circle cx="-34" cy="-8" r="9" fill="#4FC1B6"/>
+    </g>
+  </g>
+  <rect x="306" y="404" width="412" height="372" rx="50" fill="none" stroke="#4FC1B6" stroke-width="48"/>
+  <path d="M512,240 C512,192 524,156 552,128" fill="none" stroke="#8FD694" stroke-width="28" stroke-linecap="round"/>
+  <path d="M550,126 C556,66 604,34 668,40 C662,104 614,134 550,126 Z" fill="#8FD694"/>
+  <path d="M520,186 C480,140 420,138 388,168 C430,212 490,216 520,186 Z" fill="#8FD694"/>
+  <path d="M250,438 L512,232 L774,438" fill="none" stroke="#4FC1B6" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
