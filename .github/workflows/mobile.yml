@@ -59,11 +59,20 @@ jobs:
       - run: npm ci
       - run: npm run test --workspace @pethouse/mobile
 
-  android-build:
-    # Manual for now. Needs an EXPO_TOKEN repository secret and an EAS project.
-    # Wired up in Phase 7; until then this job is the placeholder that documents what is missing.
-    if: github.event_name == 'workflow_dispatch'
+  release:
+    # Ships main to the phones. When a build already exists for the app's native fingerprint,
+    # the JavaScript goes out as an over-the-air update on the `preview` channel; when the
+    # native side changed (a native dependency, the SDK, app.json, the icons), a new APK is
+    # built instead, since no installed app could run that JavaScript.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [lint, typecheck, test]
     runs-on: ubuntu-latest
+    concurrency:
+      group: mobile-release
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,8 +81,41 @@ jobs:
           cache: npm
       - uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
+          eas-version: 27.10.0
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
-      - run: eas build --platform android --profile preview --non-interactive --no-wait
-        working-directory: apps/mobile
+        working-directory: .
+
+      - name: Resolve the native fingerprint
+        id: runtime
+        run: |
+          version=$(npx expo-updates runtimeversion:resolve --platform android | jq -r .runtimeVersion)
+          echo "Runtime version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Look for a build of this fingerprint
+        id: build
+        env:
+          RUNTIME_VERSION: ${{ steps.runtime.outputs.version }}
+        run: |
+          count=$(eas build:list --platform android --build-profile preview \
+            --runtime-version "$RUNTIME_VERSION" --limit 50 --json --non-interactive \
+            | jq '[.[] | select((.status | ascii_upcase) as $s | ["ERRORED", "CANCELED"] | index($s) | not)] | length')
+          echo "Builds for this fingerprint: $count"
+          echo "exists=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish an over-the-air update
+        if: steps.build.outputs.exists == 'true'
+        run: |
+          # EXPO_PUBLIC_* values are inlined when the bundle is built: take them from the
+          # profile the installed APKs were built with.
+          export EXPO_PUBLIC_API_URL="$(jq -r .build.base.env.EXPO_PUBLIC_API_URL eas.json)"
+          eas update --channel preview --platform android \
+            --message "$(git log -1 --format=%s)" --non-interactive
+          echo "Over-the-air update published on \`preview\`: phones pick it up on their next launch." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Start a build
+        if: steps.build.outputs.exists == 'false'
+        run: |
+          eas build --platform android --profile preview --non-interactive --no-wait
+          echo "Native fingerprint changed: a new APK is building. Install it from expo.dev once it finishes." >> "$GITHUB_STEP_SUMMARY"
