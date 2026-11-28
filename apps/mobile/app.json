@@ -58,6 +58,12 @@
       "typedRoutes": true,
       "tsconfigPaths": true
     },
-    "backgroundColor": "#0B1A1C"
+    "backgroundColor": "#0B1A1C",
+    "extra": {
+      "eas": {
+        "projectId": "02fa05bc-7537-4bf0-8d29-5c70b1df6826"
+      }
+    },
+    "owner": "kataiga"
   }
 }
