@@ -1,5 +1,7 @@
 import { Language } from '@common/enums/language.enum';
-import { namesChange } from './localized-names';
+import {
+  missingNames, namesChange,
+} from './localized-names';
 
 describe('namesChange', () => {
   const current = new Map([[Language.FR, 'Anubias nain'], [Language.EN, 'Dwarf anubias']]);
@@ -37,5 +39,16 @@ describe('namesChange', () => {
       set: [[Language.FR, 'Néon']],
       remove: [],
     });
+  });
+});
+
+describe('missingNames', () => {
+  it('keeps only the languages the entry lacks', () => {
+    expect(missingNames({
+      fr: 'Combattant',
+      en: 'Betta',
+    }, [Language.FR])).toEqual({ en: 'Betta' });
+    expect(missingNames({ fr: 'Combattant' }, [])).toEqual({ fr: 'Combattant' });
+    expect(missingNames({}, [])).toEqual({});
   });
 });

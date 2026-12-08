@@ -9,6 +9,7 @@ describe('CatalogueImagesService', () => {
     createUploadUrl: jest.fn(),
     headObject: jest.fn(),
     deleteObject: jest.fn(),
+    putObject: jest.fn(),
     publicUrl: jest.fn(),
   };
   let service: CatalogueImagesService;
@@ -33,6 +34,15 @@ describe('CatalogueImagesService', () => {
       url: 'https://photos.example.com/upload',
       expiresAt,
     });
+  });
+
+  it('stores an imported image under a fresh key of the prefix', async () => {
+    const body = Buffer.from('png');
+
+    const key = await service.store('catalogue/animals/4/', body, 'image/png');
+
+    expect(key).toMatch(/^catalogue\/animals\/4\/[0-9a-f-]{36}\.png$/);
+    expect(storage.putObject).toHaveBeenCalledWith(key, body, 'image/png');
   });
 
   it('refuses a key outside the prefix without asking the bucket', async () => {

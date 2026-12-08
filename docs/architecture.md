@@ -123,12 +123,16 @@ Per-individual tracking (a named fish that dies) is **out of scope for V1**, but
 `quantity` + `removed_at` shape leaves room for it on both sides.
 
 The catalogue is **not seeded**. Administrators curate it through `/api/admin/animal-species`
-and `/api/admin/plant-species`. `users.is_admin` grants access to those routes; it is
+and `/api/admin/plant-species`, by hand or by importing a Wikidata item (`/api/admin/wikidata/search`,
+then `POST …/import`): the taxon name (P225), the common names per language (P1843, or the label)
+and the main image (P18), copied from Commons into the bucket. An entry created by hand can be
+completed the same way later (`POST …/:id/wikidata`), which fills what it lacks and overwrites
+nothing. `users.is_admin` grants access to those routes; it is
 set with `node dist/commands/grant-admin <email>`, never through the API. The read side
 (`/api/animal-species`, `/api/plant-species`) stays open to every signed-in user.
 
 Catalogue images live in the bucket under `catalogue/{animals|plants}/<id>/`, uploaded with the
-same pre-signed flow as tank photos. Most will come from Wikimedia Commons, whose licences require
+same pre-signed flow as tank photos. Most come from Wikimedia Commons, whose licences require
 attribution: `image_author`, `image_license` and `image_source_url` travel with the image in
 every response, and the app credits them. `wikidata_id` links an entry to its source so it can be
 completed later without creating a duplicate.

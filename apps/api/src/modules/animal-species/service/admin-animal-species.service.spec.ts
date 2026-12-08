@@ -1,6 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { CatalogueImagesService } from '@core/storage/catalogue-images.service';
+import { WikidataService } from '@modules/wikidata/service/wikidata.service';
 import {
   AnimalGroup, Temperament,
 } from '../entity/animal-group.enum';
@@ -38,10 +39,15 @@ describe('AdminAnimalSpeciesService', () => {
   };
   const repository = {
     create: jest.fn((data: Partial<AnimalSpecies>) => withNames(Object.assign(new AnimalSpecies(), { id: 7 }, data))),
+    findOne: jest.fn(),
     getEntityManager: () => em,
   };
   const reader = { get: jest.fn() };
   const images = { prepareUpload: jest.fn() };
+  const wikidata = {
+    taxon: jest.fn(),
+    image: jest.fn(),
+  };
   let service: AdminAnimalSpeciesService;
 
   beforeEach(() => {
@@ -50,6 +56,7 @@ describe('AdminAnimalSpeciesService', () => {
       repository as unknown as AnimalSpeciesRepository,
       reader as unknown as AnimalSpeciesService,
       images as unknown as CatalogueImagesService,
+      wikidata as unknown as WikidataService,
     );
   });
 
@@ -110,5 +117,29 @@ describe('AdminAnimalSpeciesService', () => {
     });
 
     expect(images.prepareUpload).toHaveBeenCalledWith('catalogue/animals/7/', 'image/jpeg', 100);
+  });
+
+  it('imports an animal into the group the administrator chose', async () => {
+    repository.findOne.mockResolvedValue(null);
+    wikidata.taxon.mockResolvedValue({
+      wikidataId: 'Q549',
+      scientificName: 'Betta splendens',
+      label: 'Siamese fighting fish',
+      description: null,
+      commonNames: { fr: 'Combattant' },
+      imageFile: null,
+    });
+    wikidata.image.mockResolvedValue(null);
+
+    await service.importFromWikidata({
+      wikidataId: 'Q549',
+      animalGroup: AnimalGroup.FISH,
+    });
+
+    expect(em.persistAndFlush.mock.calls[0][0]).toMatchObject({
+      scientificName: 'Betta splendens',
+      wikidataId: 'Q549',
+      animalGroup: AnimalGroup.FISH,
+    });
   });
 });

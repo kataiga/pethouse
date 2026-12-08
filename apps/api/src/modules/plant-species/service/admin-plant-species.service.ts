@@ -6,14 +6,18 @@ import {
 } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import {
-  LocalizedNamesInput, namesChange,
+  LocalizedNamesInput, missingNames, namesChange,
 } from '@common/catalogue/localized-names';
 import { assertOrderedRanges } from '@common/catalogue/ranges';
 import { RequestCatalogueImageUploadDto } from '@common/dto/request-catalogue-image-upload.dto';
 import { SetCatalogueImageDto } from '@common/dto/set-catalogue-image.dto';
+import { WikidataLinkDto } from '@common/dto/wikidata-link.dto';
 import {
   CatalogueImagesService, PreparedImageUpload,
 } from '@core/storage/catalogue-images.service';
+import {
+  ImportedImage, WikidataService,
+} from '@modules/wikidata/service/wikidata.service';
 import { CreatePlantSpeciesDto } from '../dto/create-plant-species.dto';
 import { UpdatePlantSpeciesDto } from '../dto/update-plant-species.dto';
 import { PlantSpeciesName } from '../entity/plant-species-name.entity';
@@ -35,6 +39,7 @@ export class AdminPlantSpeciesService {
     private readonly species: PlantSpeciesRepository,
     private readonly reader: PlantSpeciesService,
     private readonly images: CatalogueImagesService,
+    private readonly wikidata: WikidataService,
   ) {}
 
   async create (dto: CreatePlantSpeciesDto): Promise<PlantSpecies> {
@@ -64,6 +69,57 @@ export class AdminPlantSpeciesService {
     }
 
     await this.flush(species);
+
+    return this.reader.get(id);
+  }
+
+  /** A new entry from a Wikidata taxon: scientific name, common names and the main image. */
+  async importFromWikidata (dto: WikidataLinkDto): Promise<PlantSpecies> {
+    await this.assertNotImported(dto.wikidataId);
+    const taxon = await this.wikidata.taxon(dto.wikidataId);
+    // Fetched before anything is written, so a Commons failure leaves nothing half-imported.
+    const image = await this.wikidata.image(taxon);
+    const species = this.species.create({
+      scientificName: taxon.scientificName,
+      wikidataId: taxon.wikidataId,
+      isSystem: true,
+    });
+    this.applyNames(species, taxon.commonNames);
+    await this.flush(species);
+
+    if (image) {
+      try {
+        await this.attachImage(species, image);
+      } catch (error) {
+        await this.species.getEntityManager().removeAndFlush(species);
+        throw error;
+      }
+    }
+
+    return this.reader.get(species.id);
+  }
+
+  /**
+   * Links an existing entry to Wikidata and fills what it lacks: names in missing languages, the
+   * image if it has none. Nothing already there is overwritten.
+   */
+  async completeFromWikidata (id: number, dto: WikidataLinkDto): Promise<PlantSpecies> {
+    const species = await this.reader.get(id);
+
+    if (species.wikidataId !== dto.wikidataId) {
+      await this.assertNotImported(dto.wikidataId);
+    }
+
+    const taxon = await this.wikidata.taxon(dto.wikidataId);
+    const image = species.imageKey ? null : await this.wikidata.image(taxon);
+
+    species.wikidataId = taxon.wikidataId;
+    this.applyNames(species, missingNames(taxon.commonNames, species.names.getItems().map((name) => name.language)));
+    await this.flush(species);
+
+    if (image) {
+      await this.attachImage(species, image);
+    }
 
     return this.reader.get(id);
   }
@@ -204,6 +260,22 @@ export class AdminPlantSpeciesService {
         em.remove(existing);
       }
     }
+  }
+
+  private async assertNotImported (wikidataId: string): Promise<void> {
+    const existing = await this.species.findOne({ wikidataId });
+
+    if (existing) {
+      throw new ConflictException(`This Wikidata item is already in the catalogue as ${existing.scientificName}`);
+    }
+  }
+
+  private async attachImage (species: PlantSpecies, image: ImportedImage): Promise<void> {
+    species.imageKey = await this.images.store(imagePrefix(species), image.body, image.contentType);
+    species.imageAuthor = image.author;
+    species.imageLicense = image.license;
+    species.imageSourceUrl = image.sourceUrl;
+    await this.species.getEntityManager().flush();
   }
 
   private async flush (species: PlantSpecies): Promise<void> {

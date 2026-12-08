@@ -134,6 +134,19 @@ read through unguessable URLs without credentials.
 The API sends through Expo Push, which forwards to FCM with the credentials uploaded to the EAS
 project (`eas credentials`); nothing about FCM is configured on the API.
 
+### Wikidata import
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `WIKIMEDIA_USER_AGENT` | recommended | a generic one | Wikimedia asks clients to identify themselves with a contact, e.g. `PethouseCatalogue/1.0 (https://pethouse.example.com; you@example.com)`. Anonymous clients are throttled much sooner. |
+| `WIKIDATA_URL` | no | `https://www.wikidata.org` | Tests only. |
+| `COMMONS_URL` | no | `https://commons.wikimedia.org` | Tests only. |
+
+The admin import routes call Wikidata and Commons from the API pods and copy each image into the
+bucket. If the cluster restricts egress, allow `www.wikidata.org`, `commons.wikimedia.org`,
+`upload.wikimedia.org` and `thumb.wikimedia.org` on HTTPS. Nothing else in the API needs them: an
+outage only makes the import routes answer `502`.
+
 ## Ingress
 
 - `https://api.pethouse.kataiga.fr` → the API service, port 3000. The app calls `/api/*`.

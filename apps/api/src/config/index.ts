@@ -6,6 +6,7 @@ import pushConfig from './push.config';
 import redisConfig from './redis.config';
 import s3Config from './s3.config';
 import schedulerConfig from './scheduler.config';
+import wikimediaConfig from './wikimedia.config';
 
 export default [
   appConfig,
@@ -16,6 +17,7 @@ export default [
   s3Config,
   pushConfig,
   schedulerConfig,
+  wikimediaConfig,
 ];
 
 export {
@@ -27,4 +29,5 @@ export {
   s3Config,
   pushConfig,
   schedulerConfig,
+  wikimediaConfig,
 };

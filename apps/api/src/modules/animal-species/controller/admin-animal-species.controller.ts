@@ -2,18 +2,21 @@ import {
   Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Put, UseGuards,
 } from '@nestjs/common';
 import {
-  ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse,
-  ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse,
+  ApiBadGatewayResponse, ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse,
+  ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { CatalogueImageUploadResponseDto } from '@common/dto/catalogue-image-upload-response.dto';
 import { RequestCatalogueImageUploadDto } from '@common/dto/request-catalogue-image-upload.dto';
 import { SetCatalogueImageDto } from '@common/dto/set-catalogue-image.dto';
+import { WikidataLinkDto } from '@common/dto/wikidata-link.dto';
 import { ErrorResponseDto } from '@common/dto/error-response.dto';
 import { AdminGuard } from '@core/auth/admin.guard';
 import { CatalogueImagesService } from '@core/storage/catalogue-images.service';
 import { User } from '@modules/users/entity/user.entity';
 import { CreateAnimalSpeciesDto } from '../dto/create-animal-species.dto';
+import { ImportAnimalSpeciesDto } from '../dto/import-animal-species.dto';
 import { AnimalSpeciesResponseDto } from '../dto/animal-species-response.dto';
 import { UpdateAnimalSpeciesDto } from '../dto/update-animal-species.dto';
 import { AnimalSpecies } from '../entity/animal-species.entity';
@@ -45,6 +48,56 @@ export class AdminAnimalSpeciesController {
   })
   async create (@CurrentUser() user: User, @Body() dto: CreateAnimalSpeciesDto): Promise<AnimalSpeciesResponseDto> {
     return this.respond(await this.admin.create(dto), user);
+  }
+
+  @Post('import')
+  @ApiOperation({ summary: 'Add an animal from a Wikidata taxon, with its common names and main image.' })
+  @ApiCreatedResponse({ type: AnimalSpeciesResponseDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'No taxon with this Wikidata id.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: 'The item, or its scientific name, is already in the catalogue.',
+  })
+  @ApiBadGatewayResponse({
+    type: ErrorResponseDto,
+    description: 'Wikidata or Commons could not be reached.',
+  })
+  async importFromWikidata (
+    @CurrentUser() user: User,
+    @Body() dto: ImportAnimalSpeciesDto,
+  ): Promise<AnimalSpeciesResponseDto> {
+    return this.respond(await this.admin.importFromWikidata(dto), user);
+  }
+
+  @Post(':id/wikidata')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Link the animal to a Wikidata taxon and fill its missing names and image, overwriting nothing.',
+  })
+  @ApiOkResponse({ type: AnimalSpeciesResponseDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'Unknown animal, or no taxon with this Wikidata id.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: 'Another entry is linked to this item.',
+  })
+  @ApiBadGatewayResponse({
+    type: ErrorResponseDto,
+    description: 'Wikidata or Commons could not be reached.',
+  })
+  async completeFromWikidata (
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: WikidataLinkDto,
+  ): Promise<AnimalSpeciesResponseDto> {
+    return this.respond(await this.admin.completeFromWikidata(id, dto), user);
   }
 
   @Patch(':id')

@@ -1,11 +1,15 @@
 import {
-  BadRequestException, ConflictException,
+  BadGatewayException, BadRequestException, ConflictException,
 } from '@nestjs/common';
 import {
   ForeignKeyConstraintViolationException, UniqueConstraintViolationException,
 } from '@mikro-orm/core';
 import { Language } from '@common/enums/language.enum';
 import { CatalogueImagesService } from '@core/storage/catalogue-images.service';
+import type { WikidataTaxon } from '@core/wikimedia/wikimedia.types';
+import {
+  ImportedImage, WikidataService,
+} from '@modules/wikidata/service/wikidata.service';
 import { PlantSpeciesName } from '../entity/plant-species-name.entity';
 import { PlantSpecies } from '../entity/plant-species.entity';
 import {
@@ -48,6 +52,7 @@ describe('AdminPlantSpeciesService', () => {
   };
   const repository = {
     create: jest.fn((data: Partial<PlantSpecies>) => withNames(Object.assign(new PlantSpecies(), { id: 12 }, data))),
+    findOne: jest.fn(),
     getEntityManager: () => em,
   };
   const reader = { get: jest.fn() };
@@ -55,6 +60,29 @@ describe('AdminPlantSpeciesService', () => {
     confirm: jest.fn(),
     delete: jest.fn(),
     prepareUpload: jest.fn(),
+    store: jest.fn(),
+  };
+  const wikidata = {
+    taxon: jest.fn(),
+    image: jest.fn(),
+  };
+  const taxon: WikidataTaxon = {
+    wikidataId: 'Q244012',
+    scientificName: 'Anubias barteri var. nana',
+    label: 'Anubias barteri var. nana',
+    description: 'variety of plant',
+    commonNames: {
+      fr: 'Anubias nain',
+      en: 'Dwarf anubias',
+    },
+    imageFile: 'Anubia nana.jpg',
+  };
+  const image: ImportedImage = {
+    body: Buffer.from('jpeg'),
+    contentType: 'image/jpeg',
+    author: 'Carlos',
+    license: 'CC BY-SA 3.0',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Anubia_nana.jpg',
   };
   let service: AdminPlantSpeciesService;
 
@@ -77,7 +105,12 @@ describe('AdminPlantSpeciesService', () => {
       repository as unknown as PlantSpeciesRepository,
       reader as unknown as PlantSpeciesService,
       images as unknown as CatalogueImagesService,
+      wikidata as unknown as WikidataService,
     );
+    repository.findOne.mockResolvedValue(null);
+    wikidata.taxon.mockResolvedValue(taxon);
+    wikidata.image.mockResolvedValue(image);
+    images.store.mockResolvedValue('catalogue/plants/12/imported.jpg');
   });
 
   describe('create', () => {
@@ -248,6 +281,108 @@ describe('AdminPlantSpeciesService', () => {
         imageSourceUrl: null,
       });
       expect(images.delete).toHaveBeenCalledWith('catalogue/plants/12/old.png');
+    });
+  });
+
+  describe('importFromWikidata', () => {
+    it('creates the entry from the taxon, then stores its image with the credit', async () => {
+      await service.importFromWikidata({ wikidataId: 'Q244012' });
+
+      const created: PlantSpecies = em.persistAndFlush.mock.calls[0][0];
+      expect(created).toMatchObject({
+        scientificName: 'Anubias barteri var. nana',
+        wikidataId: 'Q244012',
+        isSystem: true,
+        imageKey: 'catalogue/plants/12/imported.jpg',
+        imageAuthor: 'Carlos',
+        imageLicense: 'CC BY-SA 3.0',
+        imageSourceUrl: 'https://commons.wikimedia.org/wiki/File:Anubia_nana.jpg',
+      });
+      expect(names(created)).toEqual({
+        fr: 'Anubias nain',
+        en: 'Dwarf anubias',
+      });
+      expect(images.store).toHaveBeenCalledWith('catalogue/plants/12/', image.body, 'image/jpeg');
+      expect(reader.get).toHaveBeenCalledWith(12);
+    });
+
+    it('imports without an image when the taxon has none usable', async () => {
+      wikidata.image.mockResolvedValueOnce(null);
+
+      await service.importFromWikidata({ wikidataId: 'Q244012' });
+
+      expect(em.persistAndFlush.mock.calls[0][0].imageKey).toBeNull();
+      expect(images.store).not.toHaveBeenCalled();
+    });
+
+    it('refuses an item already imported, before asking Wikidata', async () => {
+      repository.findOne.mockResolvedValueOnce(stored({ wikidataId: 'Q244012' }));
+
+      await expect(service.importFromWikidata({ wikidataId: 'Q244012' })).rejects.toBeInstanceOf(ConflictException);
+      expect(wikidata.taxon).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing when the image cannot be fetched', async () => {
+      wikidata.image.mockRejectedValueOnce(new BadGatewayException());
+
+      await expect(service.importFromWikidata({ wikidataId: 'Q244012' })).rejects.toBeInstanceOf(BadGatewayException);
+      expect(em.persistAndFlush).not.toHaveBeenCalled();
+    });
+
+    it('removes the new entry when its image cannot be stored', async () => {
+      images.store.mockRejectedValueOnce(new Error('bucket down'));
+
+      await expect(service.importFromWikidata({ wikidataId: 'Q244012' })).rejects.toThrow('bucket down');
+      expect(em.removeAndFlush).toHaveBeenCalledWith(em.persistAndFlush.mock.calls[0][0]);
+    });
+  });
+
+  describe('completeFromWikidata', () => {
+    it('links the entry and fills only the missing names and the missing image', async () => {
+      const species = withNames(Object.assign(new PlantSpecies(), {
+        id: 12,
+        scientificName: 'Anubias barteri var. nana',
+        isSystem: true,
+      }), [[Language.FR, 'Anubias nana']]);
+      reader.get.mockResolvedValue(species);
+
+      await service.completeFromWikidata(12, { wikidataId: 'Q244012' });
+
+      expect(species.wikidataId).toBe('Q244012');
+      expect(names(species)).toEqual({
+        fr: 'Anubias nana',
+        en: 'Dwarf anubias',
+      });
+      expect(species.imageKey).toBe('catalogue/plants/12/imported.jpg');
+    });
+
+    it('keeps an existing image without downloading another', async () => {
+      const species = stored({ imageKey: 'catalogue/plants/12/mine.png' });
+      reader.get.mockResolvedValue(species);
+
+      await service.completeFromWikidata(12, { wikidataId: 'Q244012' });
+
+      expect(wikidata.image).not.toHaveBeenCalled();
+      expect(species.imageKey).toBe('catalogue/plants/12/mine.png');
+      expect(names(species)).toEqual({
+        fr: 'Anubias',
+        en: 'Anubias',
+      });
+    });
+
+    it('refuses an item another entry is linked to, but not the entry\'s own', async () => {
+      reader.get.mockResolvedValue(stored({ wikidataId: 'Q1' }));
+      repository.findOne.mockResolvedValueOnce(stored({
+        id: 13,
+        wikidataId: 'Q244012',
+      }));
+
+      await expect(service.completeFromWikidata(12, { wikidataId: 'Q244012' }))
+        .rejects.toBeInstanceOf(ConflictException);
+
+      reader.get.mockResolvedValue(stored({ wikidataId: 'Q244012' }));
+      await service.completeFromWikidata(12, { wikidataId: 'Q244012' });
+      expect(repository.findOne).toHaveBeenCalledTimes(1);
     });
   });
 });
