@@ -26,6 +26,7 @@ describe('Auth (e2e)', () => {
         email: 'mixed.case@example.com',
         displayName: account.displayName,
         preferredLanguage: 'fr',
+        isAdmin: false,
         createdAt: expect.any(String),
       });
       expect(response.body.user).not.toHaveProperty('passwordHash');

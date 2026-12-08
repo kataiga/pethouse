@@ -1,6 +1,7 @@
 import {
   DynamicModule, Global, Inject, Module, OnApplicationBootstrap,
 } from '@nestjs/common';
+import { CatalogueImagesService } from './catalogue-images.service';
 import { StorageService } from './storage.service';
 
 export interface StorageModuleOptions {
@@ -24,12 +25,13 @@ export class StorageModule implements OnApplicationBootstrap {
       module: StorageModule,
       providers: [
         StorageService,
+        CatalogueImagesService,
         {
           provide: STORAGE_MODULE_OPTIONS,
           useValue: options,
         },
       ],
-      exports: [StorageService],
+      exports: [StorageService, CatalogueImagesService],
     };
   }
 

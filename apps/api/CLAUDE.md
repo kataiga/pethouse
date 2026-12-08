@@ -153,3 +153,10 @@ setup below are in place. No domain module exists yet; the first one lands in Ph
   build) applies pending migrations then refreshes the reference data, with the API's `DB_*`
   variables and neither ts-node nor `@mikro-orm/cli`. The cluster runs it once per release, before
   the new pods (a Job or a PreSync hook). Deployment, image and variables: `/docs/deployment.md`.
+- The species catalogue is **not seeded**: it is written through `/api/admin/*-species`, behind
+  `AdminGuard` (`users.is_admin`, granted by `node dist/commands/grant-admin <email>`). E2E tests
+  create the species they need through those routes, with a unique letters-only suffix
+  (`test/support/catalogue.ts`), and `globalSetup` empties the catalogue tables.
+- Catalogue images go through `CatalogueImagesService` (`src/core/storage/`): pre-signed PUT under
+  `catalogue/{animals|plants}/<id>/`, then a confirm call that checks the prefix and that the
+  object exists. Credits (author, licence, source URL) are stored next to the key.

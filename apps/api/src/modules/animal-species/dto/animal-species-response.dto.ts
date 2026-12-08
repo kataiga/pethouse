@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CatalogueImageDto } from '@common/dto/catalogue-image.dto';
 import { Language } from '@common/enums/language.enum';
 import {
   AnimalGroup, Temperament,
@@ -73,10 +74,24 @@ export class AnimalSpeciesResponseDto {
   })
   readonly temperament: Temperament | null;
 
+  @ApiProperty({
+    type: () => CatalogueImageDto,
+    nullable: true,
+  })
+  readonly image: CatalogueImageDto | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'Q2722947',
+    description: 'Wikidata item the entry was imported from or completed with.',
+  })
+  readonly wikidataId: string | null;
+
   @ApiProperty()
   readonly isSystem: boolean;
 
-  constructor (species: AnimalSpecies, language: Language) {
+  constructor (species: AnimalSpecies, language: Language, publicUrl: (key: string) => string) {
     this.id = species.id;
     this.scientificName = species.scientificName;
     this.commonName = species.commonName(language);
@@ -89,10 +104,16 @@ export class AnimalSpeciesResponseDto {
     this.adultSizeCm = species.adultSizeCm ?? null;
     this.minTankVolumeL = species.minTankVolumeL ?? null;
     this.temperament = species.temperament ?? null;
+    this.image = CatalogueImageDto.of(species, publicUrl);
+    this.wikidataId = species.wikidataId ?? null;
     this.isSystem = species.isSystem;
   }
 
-  static fromEntity (species: AnimalSpecies, language: Language): AnimalSpeciesResponseDto {
-    return new AnimalSpeciesResponseDto(species, language);
+  static fromEntity (
+    species: AnimalSpecies,
+    language: Language,
+    publicUrl: (key: string) => string,
+  ): AnimalSpeciesResponseDto {
+    return new AnimalSpeciesResponseDto(species, language, publicUrl);
   }
 }

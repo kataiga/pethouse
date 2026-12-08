@@ -28,12 +28,26 @@ ghcr.io/kataiga/pethouse-api:<commit SHA>
    ```
 
    Same image, same `DB_*` variables as the API (no other variable is read). It applies pending
-   migrations, then refreshes the reference data: tank subtypes, parameter definitions, the
-   species catalogue and routine templates. Both steps are idempotent; a second run reports
+   migrations, then refreshes the reference data: tank subtypes, parameter definitions and
+   routine templates. The species catalogue is not reference data: administrators curate it
+   through the admin routes, and a migration never touches it. Both steps are idempotent; a second run reports
    `Schema already up to date` and changes nothing. Exits non-zero on failure.
 
 2. **Roll out** the API pods. Every replica may run the scheduler: jobs are taken by one worker
    each and occurrences are claimed in the database, so a notification is never sent twice.
+
+## Administrators
+
+The catalogue routes under `/api/admin` answer `403` unless the caller's account is an
+administrator. Grant or revoke the role from the API image, with the same `DB_*` variables:
+
+```
+node dist/commands/grant-admin someone@example.com
+node dist/commands/grant-admin someone@example.com --revoke
+```
+
+The account must exist (sign up in the app first). The role is read from the database on every
+request, so a revocation takes effect on the next call, without waiting for the token to expire.
 
 ## Probes
 

@@ -1,6 +1,6 @@
 /**
  * Brings a database up to date before a release: applies the pending migrations, then refreshes
- * the reference data (tank subtypes, parameter definitions, species, routine templates). Both
+ * the reference data (tank subtypes, parameter definitions, routine templates). Both
  * steps are idempotent, so it runs safely at every deploy, as a Job or an initContainer:
  *
  *   node dist/commands/migrate        (from /app/apps/api, the image's working directory)

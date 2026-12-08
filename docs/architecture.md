@@ -18,7 +18,7 @@ A single GitHub monorepo on npm workspaces.
 | `apps/mobile` | Expo SDK 52 + React Native 0.76 + expo-router |
 | `packages/api-client` | Typed client generated from the API's OpenAPI spec |
 | `docs/` | This file and the build plan |
-| `apps/admin` | *(post-V1)* React Admin against the API |
+| `apps/admin` | React Admin back-office for the catalogue, against `/api/admin` |
 
 The API/app contract is the **OpenAPI spec** produced by `@nestjs/swagger` and served on
 `/docs-json`. `packages/api-client` is generated from it and committed; the mobile app imports
@@ -54,7 +54,7 @@ members all see and manage every tank in it.
 
 ```
 users                 id, email, password_hash, display_name, preferred_language,
-                      created_at, updated_at
+                      is_admin, created_at, updated_at
 refresh_tokens        id, user_id, token_hash, expires_at, revoked_at
 households            id, name, timezone, created_by_id, created_at
 household_members     id, household_id, user_id, role (OWNER|MEMBER), joined_at
@@ -90,13 +90,17 @@ no inheritance. Each side carries its own columns and evolves without touching t
 ```
 animal_species          id, scientific_name, animal_group
                         (FISH|INVERTEBRATE|REPTILE|AMPHIBIAN|ARTHROPOD),
-                        image_key, min_temperature_c, max_temperature_c,
+                        wikidata_id (unique), image_key, image_author,
+                        image_license, image_source_url,
+                        min_temperature_c, max_temperature_c,
                         min_ph, max_ph, adult_size_cm, min_tank_volume_l,
                         temperament, is_system, created_at
 animal_species_names    id, animal_species_id, language, common_name
                         UNIQUE (animal_species_id, language)
 
-plant_species           id, scientific_name, image_key, light_requirement,
+plant_species           id, scientific_name, wikidata_id (unique), image_key,
+                        image_author, image_license, image_source_url,
+                        light_requirement,
                         growth_rate, co2_required,
                         placement (FOREGROUND|MIDGROUND|BACKGROUND|FLOATING|EPIPHYTE),
                         min_temperature_c, max_temperature_c, min_ph, max_ph,
@@ -118,9 +122,16 @@ Same principle as keeping TCG tables separated per game.
 Per-individual tracking (a named fish that dies) is **out of scope for V1**, but the
 `quantity` + `removed_at` shape leaves room for it on both sides.
 
-V1 ships a seeded catalogue of common freshwater species and aquatic plants. Public API
-imports (à la YGOPRODeck) and the admin back-office come later; `is_system` already
-distinguishes seeded rows from future user/admin contributions.
+The catalogue is **not seeded**. Administrators curate it through `/api/admin/animal-species`
+and `/api/admin/plant-species`. `users.is_admin` grants access to those routes; it is
+set with `node dist/commands/grant-admin <email>`, never through the API. The read side
+(`/api/animal-species`, `/api/plant-species`) stays open to every signed-in user.
+
+Catalogue images live in the bucket under `catalogue/{animals|plants}/<id>/`, uploaded with the
+same pre-signed flow as tank photos. Most will come from Wikimedia Commons, whose licences require
+attribution: `image_author`, `image_license` and `image_source_url` travel with the image in
+every response, and the app credits them. `wikidata_id` links an entry to its source so it can be
+completed later without creating a duplicate.
 
 ### Parameters & measurements
 

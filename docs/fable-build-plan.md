@@ -319,8 +319,7 @@ states on a real emulator, not just the foreground case.
 
 ## Post-V1
 
-- **Back-office**: a React Admin app in `apps/admin`, against secured admin-role routes on the
-  existing API, for curating the animal species and plant catalogues.
-- Public API imports for species and plant data instead of the seeded list.
+- ~~Back-office and public API imports for species data~~ — moved into V1: the catalogue is
+  curated in `apps/admin` against `/api/admin`, with imports from Wikidata, and is no longer seeded.
 - Per-individual tracking (a named animal, with its own history).
 - iOS release once a test device is available.

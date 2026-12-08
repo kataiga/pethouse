@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CatalogueImageDto } from '@common/dto/catalogue-image.dto';
 import { Language } from '@common/enums/language.enum';
 import { PlantSpecies } from '../entity/plant-species.entity';
 import {
@@ -75,10 +76,24 @@ export class PlantSpeciesResponseDto {
   })
   readonly maxPh: number | null;
 
+  @ApiProperty({
+    type: () => CatalogueImageDto,
+    nullable: true,
+  })
+  readonly image: CatalogueImageDto | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'Q2722947',
+    description: 'Wikidata item the entry was imported from or completed with.',
+  })
+  readonly wikidataId: string | null;
+
   @ApiProperty()
   readonly isSystem: boolean;
 
-  constructor (species: PlantSpecies, language: Language) {
+  constructor (species: PlantSpecies, language: Language, publicUrl: (key: string) => string) {
     this.id = species.id;
     this.scientificName = species.scientificName;
     this.commonName = species.commonName(language);
@@ -91,10 +106,16 @@ export class PlantSpeciesResponseDto {
     this.maxTemperatureC = species.maxTemperatureC ?? null;
     this.minPh = species.minPh ?? null;
     this.maxPh = species.maxPh ?? null;
+    this.image = CatalogueImageDto.of(species, publicUrl);
+    this.wikidataId = species.wikidataId ?? null;
     this.isSystem = species.isSystem;
   }
 
-  static fromEntity (species: PlantSpecies, language: Language): PlantSpeciesResponseDto {
-    return new PlantSpeciesResponseDto(species, language);
+  static fromEntity (
+    species: PlantSpecies,
+    language: Language,
+    publicUrl: (key: string) => string,
+  ): PlantSpeciesResponseDto {
+    return new PlantSpeciesResponseDto(species, language, publicUrl);
   }
 }
