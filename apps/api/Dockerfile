@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/mobile/package.json apps/mobile/
+COPY apps/admin/package.json apps/admin/
 COPY packages/api-client/package.json packages/api-client/
 RUN npm ci --workspace @pethouse/api
 
@@ -28,6 +29,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/mobile/package.json apps/mobile/
+COPY apps/admin/package.json apps/admin/
 COPY packages/api-client/package.json packages/api-client/
 RUN npm ci --workspace @pethouse/api --omit=dev && npm cache clean --force
 COPY --from=build /app/apps/api/dist apps/api/dist
