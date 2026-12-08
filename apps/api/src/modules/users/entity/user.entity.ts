@@ -36,6 +36,10 @@ export class User {
   })
   preferredLanguage: Language & Opt = Language.FR;
 
+  /** Curates the catalogue through `/api/admin`. Granted with `node dist/commands/grant-admin`. */
+  @Property({ default: false })
+  isAdmin: boolean & Opt = false;
+
   @Property({ onCreate: () => new Date() })
   createdAt: Date & Opt = new Date();
 

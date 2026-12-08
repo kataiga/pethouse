@@ -29,6 +29,7 @@ describe('Users (e2e)', () => {
       email: session.account.email,
       displayName: 'Alex',
       preferredLanguage: 'fr',
+      isAdmin: false,
       createdAt: expect.any(String),
     });
   });

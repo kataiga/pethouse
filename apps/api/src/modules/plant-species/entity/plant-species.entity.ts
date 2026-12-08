@@ -34,6 +34,33 @@ export class PlantSpecies {
   })
   imageKey?: string | null = null;
 
+  /** Wikidata item this entry was imported from or completed with (`Q…`). */
+  @Property({
+    length: 16,
+    nullable: true,
+    unique: true,
+  })
+  wikidataId?: string | null = null;
+
+  /** Credit owed for the image: who made it, under which licence, and the page it comes from. */
+  @Property({
+    length: 255,
+    nullable: true,
+  })
+  imageAuthor?: string | null = null;
+
+  @Property({
+    length: 64,
+    nullable: true,
+  })
+  imageLicense?: string | null = null;
+
+  @Property({
+    length: 512,
+    nullable: true,
+  })
+  imageSourceUrl?: string | null = null;
+
   @Enum({
     items: () => LightRequirement,
     nullable: true,

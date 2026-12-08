@@ -18,6 +18,12 @@ export class UserResponseDto {
   })
   readonly preferredLanguage: Language;
 
+  @ApiProperty({
+    example: false,
+    description: 'Whether the account may curate the catalogue through the admin routes.',
+  })
+  readonly isAdmin: boolean;
+
   @ApiProperty({ example: '2026-01-01T09:00:00.000Z' })
   readonly createdAt: string;
 
@@ -26,6 +32,7 @@ export class UserResponseDto {
     this.email = user.email;
     this.displayName = user.displayName;
     this.preferredLanguage = user.preferredLanguage;
+    this.isAdmin = user.isAdmin;
     this.createdAt = user.createdAt.toISOString();
   }
 

@@ -3,13 +3,39 @@ import * as request from 'supertest';
 import {
   bearer, registerAccount, TestSession,
 } from './support/auth';
+import {
+  createSpecies, registerAdmin, uniqueSuffix,
+} from './support/catalogue';
 import { createTestApp } from './support/create-test-app';
 
 describe('Tank inhabitants (e2e)', () => {
+  const suffix = uniqueSuffix();
+  const species = {
+    betta: 0,
+    neocaridina: 0,
+    anubias: 0,
+  };
   let app: INestApplication;
 
   beforeAll(async () => {
     app = await createTestApp();
+
+    const admin = await registerAdmin(app);
+    species.betta = (await createSpecies(app, admin, 'animal', {
+      scientificName: `Betta splendens ${suffix}`,
+      commonNames: { fr: 'Combattant' },
+      animalGroup: 'FISH',
+    })).id;
+    species.neocaridina = (await createSpecies(app, admin, 'animal', {
+      scientificName: `Neocaridina davidi ${suffix}`,
+      commonNames: { fr: 'Crevette' },
+      animalGroup: 'INVERTEBRATE',
+    })).id;
+    species.anubias = (await createSpecies(app, admin, 'plant', {
+      scientificName: `Anubias barteri var. nana ${suffix}`,
+      commonNames: { fr: 'Anubias nain' },
+      placement: 'EPIPHYTE',
+    })).id;
   });
 
   afterAll(async () => {
@@ -33,21 +59,11 @@ describe('Tank inhabitants (e2e)', () => {
     return tank.body.id;
   }
 
-  async function speciesId (session: TestSession, kind: 'animal' | 'plant', search: string): Promise<number> {
-    const response = await request(app.getHttpServer())
-      .get(`/api/${kind}-species`)
-      .query({ search })
-      .set(bearer(session.accessToken))
-      .expect(200);
-
-    return response.body.data[0].id;
-  }
-
   it('adds, updates, retires and deletes animals, keeping the history', async () => {
     const session = await registerAccount(app);
     const tankId = await createTank(session);
-    const betta = await speciesId(session, 'animal', 'Betta splendens');
-    const neocaridina = await speciesId(session, 'animal', 'Neocaridina');
+    const betta = species.betta;
+    const neocaridina = species.neocaridina;
 
     const added = await request(app.getHttpServer())
       .post(`/api/tanks/${tankId}/animals`)
@@ -62,7 +78,7 @@ describe('Tank inhabitants (e2e)', () => {
     expect(added.body).toMatchObject({
       species: {
         id: betta,
-        scientificName: 'Betta splendens',
+        scientificName: `Betta splendens ${suffix}`,
         commonName: expect.any(String),
         animalGroup: 'FISH',
       },
@@ -98,7 +114,7 @@ describe('Tank inhabitants (e2e)', () => {
       .set(bearer(session.accessToken))
       .expect(200);
     expect(current.body).toHaveLength(1);
-    expect(current.body[0].species.scientificName).toBe('Neocaridina davidi');
+    expect(current.body[0].species.scientificName).toBe(`Neocaridina davidi ${suffix}`);
 
     const history = await request(app.getHttpServer())
       .get(`/api/tanks/${tankId}/animals`)
@@ -144,7 +160,7 @@ describe('Tank inhabitants (e2e)', () => {
   it('handles plants through their own endpoints', async () => {
     const session = await registerAccount(app);
     const tankId = await createTank(session);
-    const anubias = await speciesId(session, 'plant', 'Anubias barteri var. nana');
+    const anubias = species.anubias;
 
     const added = await request(app.getHttpServer())
       .post(`/api/tanks/${tankId}/plants`)
@@ -157,7 +173,7 @@ describe('Tank inhabitants (e2e)', () => {
     expect(added.body).toMatchObject({
       species: {
         id: anubias,
-        scientificName: 'Anubias barteri var. nana',
+        scientificName: `Anubias barteri var. nana ${suffix}`,
         placement: 'EPIPHYTE',
       },
       quantity: 3,
