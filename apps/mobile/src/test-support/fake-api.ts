@@ -563,6 +563,7 @@ export class FakeApi {
       email: account.email,
       displayName: account.displayName,
       preferredLanguage: account.preferredLanguage,
+      isAdmin: false,
       createdAt: NOW,
     };
   }

@@ -581,6 +581,8 @@ export class FakeTanks {
       maxTemperatureC: null,
       minPh: null,
       maxPh: null,
+      image: null,
+      wikidataId: null,
       isSystem: true,
     };
 
