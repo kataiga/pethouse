@@ -9,7 +9,9 @@
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { createApp } from '../bootstrap/create-app';
-import { buildOpenApiDocument } from '../bootstrap/openapi';
+import {
+  buildOpenApiDocument, danglingRefs,
+} from '../bootstrap/openapi';
 
 const OUTPUT_PATH = resolve(__dirname, '../../openapi.json');
 
@@ -21,8 +23,14 @@ async function main (): Promise<void> {
   await app.init();
 
   const document = buildOpenApiDocument(app);
-  writeFileSync(OUTPUT_PATH, `${JSON.stringify(document, null, 2)}\n`);
   await app.close();
+  const dangling = danglingRefs(document);
+
+  if (dangling.length > 0) {
+    throw new Error(`The spec refers to missing schemas:\n  ${dangling.join('\n  ')}`);
+  }
+
+  writeFileSync(OUTPUT_PATH, `${JSON.stringify(document, null, 2)}\n`);
 
   console.log(`OpenAPI spec written to ${OUTPUT_PATH} (${Object.keys(document.paths).length} paths)`);
 }

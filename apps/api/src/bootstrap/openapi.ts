@@ -22,6 +22,35 @@ export function buildOpenApiDocument (app: INestApplication): OpenAPIObject {
   return SwaggerModule.createDocument(app, config, { extraModels: [ErrorResponseDto] });
 }
 
+const SCHEMA_REF = '#/components/schemas/';
+
+/**
+ * The `$ref`s that point at no schema, with where they are. A decorator Swagger cannot resolve
+ * (`type: () => [Dto]` on a response, for instance) yields `#/components/schemas/`: valid JSON, an
+ * untyped response in the generated client. The dump refuses to write such a spec.
+ */
+export function danglingRefs (document: OpenAPIObject): string[] {
+  const schemas = new Set(Object.keys(document.components?.schemas ?? {}));
+  const found: string[] = [];
+  const visit = (node: unknown, path: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}/${index}`));
+    } else if (typeof node === 'object' && node !== null) {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === '$ref' && typeof value === 'string' && value.startsWith(SCHEMA_REF)
+          && !schemas.has(value.slice(SCHEMA_REF.length))) {
+          found.push(`${path} → ${value}`);
+        } else {
+          visit(value, `${path}/${key}`);
+        }
+      }
+    }
+  };
+  visit(document, '');
+
+  return found;
+}
+
 export function setupOpenApi (app: INestApplication): void {
   SwaggerModule.setup(OPENAPI_PATH, app, () => buildOpenApiDocument(app));
 }
