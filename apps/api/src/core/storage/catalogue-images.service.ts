@@ -51,6 +51,14 @@ export class CatalogueImagesService {
     }
   }
 
+  /** Stores an image the API fetched itself (an import), and returns its key. */
+  async store (prefix: string, body: Buffer, contentType: CatalogueImageType): Promise<string> {
+    const storageKey = `${prefix}${randomUUID()}.${EXTENSIONS[contentType]}`;
+    await this.storage.putObject(storageKey, body, contentType);
+
+    return storageKey;
+  }
+
   delete (storageKey: string): Promise<void> {
     return this.storage.deleteObject(storageKey);
   }

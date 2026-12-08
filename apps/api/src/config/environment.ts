@@ -166,6 +166,25 @@ export class EnvironmentVariables {
     require_protocol: true,
   })
   EXPO_PUSH_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  WIKIMEDIA_USER_AGENT?: string;
+
+  @IsOptional()
+  @IsUrl({
+    require_tld: false,
+    require_protocol: true,
+  })
+  WIKIDATA_URL?: string;
+
+  @IsOptional()
+  @IsUrl({
+    require_tld: false,
+    require_protocol: true,
+  })
+  COMMONS_URL?: string;
 }
 
 /** Hook for `ConfigModule.forRoot({ validate })`. Throws with every violation listed. */

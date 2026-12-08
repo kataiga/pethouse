@@ -6,6 +6,25 @@ import { Language } from '@common/enums/language.enum';
  */
 export type LocalizedNamesInput = Partial<Record<Language, string | null>>;
 
+/** The found names of the languages an entry does not have yet: completing never overwrites. */
+export function missingNames (
+  found: Partial<Record<Language, string>>,
+  present: Iterable<Language>,
+): LocalizedNamesInput {
+  const existing = new Set(present);
+  const names: LocalizedNamesInput = {};
+
+  for (const language of Object.values(Language)) {
+    const name = found[language];
+
+    if (name && !existing.has(language)) {
+      names[language] = name;
+    }
+  }
+
+  return names;
+}
+
 export interface NamesChange {
   set: [Language, string][];
   remove: Language[];

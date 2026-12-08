@@ -146,6 +146,17 @@ export class StorageService {
     }
   }
 
+  /** Writes an object the API itself holds, such as an image copied from another site. */
+  async putObject (key: string, body: Buffer, contentType: string): Promise<void> {
+    await this.client.send(new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      ContentLength: body.length,
+    }));
+  }
+
   async deleteObject (key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({
       Bucket: this.bucket,

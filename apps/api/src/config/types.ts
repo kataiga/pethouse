@@ -54,6 +54,14 @@ export interface S3Config {
   forcePathStyle: boolean;
 }
 
+export interface WikimediaConfig {
+  /** Sent on every request; Wikimedia's policy asks for a way to contact the operator. */
+  userAgent: string;
+  /** Base URLs, without a trailing slash; overridden only to point tests at a fake. */
+  wikidataUrl: string;
+  commonsUrl: string;
+}
+
 export interface PushConfig {
   /** Optional Expo access token; Expo Push accepts unauthenticated requests at a lower rate. */
   expoAccessToken?: string;

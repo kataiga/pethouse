@@ -160,3 +160,7 @@ setup below are in place. No domain module exists yet; the first one lands in Ph
 - Catalogue images go through `CatalogueImagesService` (`src/core/storage/`): pre-signed PUT under
   `catalogue/{animals|plants}/<id>/`, then a confirm call that checks the prefix and that the
   object exists. Credits (author, licence, source URL) are stored next to the key.
+- Wikidata import: `src/core/wikimedia/` holds the HTTP client and the pure parsing of the action
+  API answers (unit-tested on real-shaped fixtures); `src/modules/wikidata/` the search route and
+  the service the species modules call. Any upstream failure is a `502`. E2E points
+  `WIKIDATA_URL` and `COMMONS_URL` at `test/support/fake-wikimedia.ts`, like `FakeExpo` for push.
