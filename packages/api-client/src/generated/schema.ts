@@ -200,6 +200,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/animal-species": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an animal to the catalogue. */
+        post: operations["AdminAnimalSpeciesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/animal-species/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an animal from the catalogue, with its image. */
+        delete: operations["AdminAnimalSpeciesController_delete"];
+        options?: never;
+        head?: never;
+        /** Edit an animal: omitted fields are kept, null clears a trait or a name. */
+        patch: operations["AdminAnimalSpeciesController_update"];
+        trace?: never;
+    };
+    "/api/admin/animal-species/{id}/image-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pre-signed URL to upload the animal's image straight to storage. */
+        post: operations["AdminAnimalSpeciesController_prepareImageUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/animal-species/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Use an uploaded file as the animal's image, with its credit; replaces the previous one. */
+        put: operations["AdminAnimalSpeciesController_setImage"];
+        post?: never;
+        /** Remove the animal's image and its credit. */
+        delete: operations["AdminAnimalSpeciesController_removeImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plant-species": {
         parameters: {
             query?: never;
@@ -229,6 +299,76 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/plant-species": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a plant to the catalogue. */
+        post: operations["AdminPlantSpeciesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/plant-species/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a plant from the catalogue, with its image. */
+        delete: operations["AdminPlantSpeciesController_delete"];
+        options?: never;
+        head?: never;
+        /** Edit a plant: omitted fields are kept, null clears a trait or a name. */
+        patch: operations["AdminPlantSpeciesController_update"];
+        trace?: never;
+    };
+    "/api/admin/plant-species/{id}/image-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pre-signed URL to upload the plant's image straight to storage. */
+        post: operations["AdminPlantSpeciesController_prepareImageUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/plant-species/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Use an uploaded file as the plant's image, with its credit; replaces the previous one. */
+        put: operations["AdminPlantSpeciesController_setImage"];
+        post?: never;
+        /** Remove the plant's image and its credit. */
+        delete: operations["AdminPlantSpeciesController_removeImage"];
         options?: never;
         head?: never;
         patch?: never;
@@ -953,6 +1093,11 @@ export interface components {
              * @enum {string}
              */
             preferredLanguage: "fr" | "en";
+            /**
+             * @description Whether the account may curate the catalogue through the admin routes.
+             * @example false
+             */
+            isAdmin: boolean;
             /** @example 2026-01-01T09:00:00.000Z */
             createdAt: string;
         };
@@ -1049,6 +1194,19 @@ export interface components {
             /** @example Siamese fighting fish */
             en?: string;
         };
+        CatalogueImageDto: {
+            /** @example https://photos.pethouse.example/pethouse-photos/catalogue/plants/12/0f8f….jpg */
+            url: string;
+            /** @example Jane Doe */
+            author: string | null;
+            /** @example CC BY-SA 4.0 */
+            license: string | null;
+            /**
+             * @description Where the image comes from, for attribution.
+             * @example https://commons.wikimedia.org/wiki/File:Anubias_barteri.jpg
+             */
+            sourceUrl: string | null;
+        };
         AnimalSpeciesResponseDto: {
             /** @example 12 */
             id: number;
@@ -1076,6 +1234,12 @@ export interface components {
             minTankVolumeL: number | null;
             /** @enum {string|null} */
             temperament: "PEACEFUL" | "SEMI_AGGRESSIVE" | "AGGRESSIVE" | null;
+            image: components["schemas"]["CatalogueImageDto"] | null;
+            /**
+             * @description Wikidata item the entry was imported from or completed with.
+             * @example Q2722947
+             */
+            wikidataId: string | null;
             isSystem: boolean;
         };
         AnimalSpeciesPageDto: {
@@ -1089,6 +1253,93 @@ export interface components {
             page: number;
             /** @example 20 */
             limit: number;
+        };
+        LocalizedNamesInputDto: {
+            /** @example Anubias nain */
+            fr?: string | null;
+            /** @example Dwarf anubias */
+            en?: string | null;
+        };
+        CreateAnimalSpeciesDto: {
+            /** @example Betta splendens */
+            scientificName: string;
+            commonNames: components["schemas"]["LocalizedNamesInputDto"];
+            /** @enum {string} */
+            animalGroup: "FISH" | "INVERTEBRATE" | "REPTILE" | "AMPHIBIAN" | "ARTHROPOD";
+            /** @example 24 */
+            minTemperatureC?: number | null;
+            /** @example 28 */
+            maxTemperatureC?: number | null;
+            /** @example 6 */
+            minPh?: number | null;
+            /** @example 7.5 */
+            maxPh?: number | null;
+            /** @example 6 */
+            adultSizeCm?: number | null;
+            /** @example 20 */
+            minTankVolumeL?: number | null;
+            /** @enum {string|null} */
+            temperament?: "PEACEFUL" | "SEMI_AGGRESSIVE" | "AGGRESSIVE" | null;
+        };
+        UpdateAnimalSpeciesDto: {
+            /** @example Betta splendens */
+            scientificName?: string;
+            commonNames?: components["schemas"]["LocalizedNamesInputDto"];
+            /** @enum {string} */
+            animalGroup?: "FISH" | "INVERTEBRATE" | "REPTILE" | "AMPHIBIAN" | "ARTHROPOD";
+            /** @example 24 */
+            minTemperatureC?: number | null;
+            /** @example 28 */
+            maxTemperatureC?: number | null;
+            /** @example 6 */
+            minPh?: number | null;
+            /** @example 7.5 */
+            maxPh?: number | null;
+            /** @example 6 */
+            adultSizeCm?: number | null;
+            /** @example 20 */
+            minTankVolumeL?: number | null;
+            /** @enum {string|null} */
+            temperament?: "PEACEFUL" | "SEMI_AGGRESSIVE" | "AGGRESSIVE" | null;
+        };
+        RequestCatalogueImageUploadDto: {
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp";
+            /**
+             * @description Exact size of the file; the upload URL is bound to it.
+             * @example 412331
+             */
+            sizeBytes: number;
+        };
+        CatalogueImageUploadResponseDto: {
+            /** @description PUT the raw file here, with the Content-Type and Content-Length declared. */
+            uploadUrl: string;
+            /**
+             * @description HTTP method to use on uploadUrl.
+             * @example PUT
+             * @enum {string}
+             */
+            method: "PUT";
+            /**
+             * @description Pass it to PUT …/:id/image once the upload succeeded.
+             * @example catalogue/plants/12/0f8fad5b-d9cb-469f-a165-70867728950e.jpg
+             */
+            storageKey: string;
+            /** @example 2026-01-01T09:05:00.000Z */
+            expiresAt: string;
+        };
+        SetCatalogueImageDto: {
+            /** @example catalogue/plants/12/0f8fad5b-d9cb-469f-a165-70867728950e.jpg */
+            storageKey: string;
+            /** @example Jane Doe */
+            author?: string | null;
+            /** @example CC BY-SA 4.0 */
+            license?: string | null;
+            /** @example https://commons.wikimedia.org/wiki/File:Anubias_barteri.jpg */
+            sourceUrl?: string | null;
         };
         PlantSpeciesResponseDto: {
             /** @example 12 */
@@ -1117,6 +1368,12 @@ export interface components {
             minPh: number | null;
             /** @example 7.5 */
             maxPh: number | null;
+            image: components["schemas"]["CatalogueImageDto"] | null;
+            /**
+             * @description Wikidata item the entry was imported from or completed with.
+             * @example Q2722947
+             */
+            wikidataId: string | null;
             isSystem: boolean;
         };
         PlantSpeciesPageDto: {
@@ -1130,6 +1387,46 @@ export interface components {
             page: number;
             /** @example 20 */
             limit: number;
+        };
+        CreatePlantSpeciesDto: {
+            /** @example Anubias barteri var. nana */
+            scientificName: string;
+            commonNames: components["schemas"]["LocalizedNamesInputDto"];
+            /** @enum {string|null} */
+            lightRequirement?: "LOW" | "MEDIUM" | "HIGH" | null;
+            /** @enum {string|null} */
+            growthRate?: "SLOW" | "MEDIUM" | "FAST" | null;
+            co2Required?: boolean | null;
+            /** @enum {string|null} */
+            placement?: "FOREGROUND" | "MIDGROUND" | "BACKGROUND" | "FLOATING" | "EPIPHYTE" | null;
+            /** @example 22 */
+            minTemperatureC?: number | null;
+            /** @example 28 */
+            maxTemperatureC?: number | null;
+            /** @example 6 */
+            minPh?: number | null;
+            /** @example 7.5 */
+            maxPh?: number | null;
+        };
+        UpdatePlantSpeciesDto: {
+            /** @example Anubias barteri var. nana */
+            scientificName?: string;
+            commonNames?: components["schemas"]["LocalizedNamesInputDto"];
+            /** @enum {string|null} */
+            lightRequirement?: "LOW" | "MEDIUM" | "HIGH" | null;
+            /** @enum {string|null} */
+            growthRate?: "SLOW" | "MEDIUM" | "FAST" | null;
+            co2Required?: boolean | null;
+            /** @enum {string|null} */
+            placement?: "FOREGROUND" | "MIDGROUND" | "BACKGROUND" | "FLOATING" | "EPIPHYTE" | null;
+            /** @example 22 */
+            minTemperatureC?: number | null;
+            /** @example 28 */
+            maxTemperatureC?: number | null;
+            /** @example 6 */
+            minPh?: number | null;
+            /** @example 7.5 */
+            maxPh?: number | null;
         };
         TankSubtypeResponseDto: {
             /** @example 3 */
@@ -2551,6 +2848,337 @@ export interface operations {
             };
         };
     };
+    AdminAnimalSpeciesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAnimalSpeciesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Another animal has this scientific name. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAnimalSpeciesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description A tank refers to this animal. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAnimalSpeciesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAnimalSpeciesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAnimalSpeciesController_prepareImageUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCatalogueImageUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueImageUploadResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAnimalSpeciesController_setImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCatalogueImageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unknown animal, or nothing was uploaded under this key. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAnimalSpeciesController_removeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalSpeciesResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     PlantSpeciesController_search: {
         parameters: {
             query?: {
@@ -2604,6 +3232,337 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlantSpeciesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Another plant has this scientific name. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description A tank refers to this plant. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlantSpeciesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_prepareImageUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCatalogueImageUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueImageUploadResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_setImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCatalogueImageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSpeciesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unknown plant, or nothing was uploaded under this key. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPlantSpeciesController_removeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSpeciesResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The account is not an administrator. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
