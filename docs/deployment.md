@@ -1,7 +1,8 @@
-# Deploying the API
+# Deploying Pethouse
 
-The API ships as one container image. This repository builds and publishes it; the Kubernetes
-manifests, secrets and ArgoCD application live in the operator's GitOps repository.
+The API and the back-office each ship as one container image. This repository builds and
+publishes them; the Kubernetes manifests, secrets and ArgoCD application live in the operator's
+GitOps repository.
 
 ## Image
 
@@ -48,6 +49,8 @@ node dist/commands/grant-admin someone@example.com --revoke
 
 The account must exist (sign up in the app first). The role is read from the database on every
 request, so a revocation takes effect on the next call, without waiting for the token to expire.
+Administrators work in the back-office (see [Back-office](#back-office)); other accounts are
+turned away at its login page.
 
 ## Probes
 
@@ -153,6 +156,49 @@ outage only makes the import routes answer `502`.
   `/docs` serves the Swagger UI; restrict it at the ingress if it should not be public.
 - The MinIO host chosen for `S3_ENDPOINT` → MinIO's S3 port (9000), with request bodies up to
   15 MB (the largest accepted photo).
+
+## Back-office
+
+The catalogue back-office (`apps/admin`) ships as a second image, independent of the API's:
+
+```
+ghcr.io/kataiga/pethouse-admin:<commit SHA>
+```
+
+- Built by the `image` job of `.github/workflows/admin.yml` for `linux/amd64` and `linux/arm64`,
+  **pushed only from `main`** after lint, typecheck and tests passed, tagged by commit SHA only.
+- Static files served by nginx as an unprivileged user on port **8080**. `GET /healthz` → `200`
+  for both probes. Nothing to configure: no environment variable, no secret.
+- Deploy it whenever a new tag is published; it does not need to move in step with the API as
+  long as the API was released first when a change spans both.
+
+### Ingress
+
+The back-office calls the API with relative URLs, so both are served from **one host**, with no
+CORS involved:
+
+| Host | Path | Backend |
+|---|---|---|
+| `admin.pethouse.kataiga.fr` | `/api` (prefix) | the API service, port 3000 |
+| `admin.pethouse.kataiga.fr` | `/` | the back-office service, port 8080 |
+
+Give the `/api` route the same request-size limit as the API's own ingress. The back-office
+answers `X-Robots-Tag: noindex` and refuses to be framed; restricting the host to a VPN or an IP
+allow-list at the ingress is a sensible extra, not a requirement: every API call is checked
+against the administrator role.
+
+### Photo uploads from the browser
+
+A photo picked in the back-office is uploaded by the browser straight to MinIO on the URL the
+API pre-signs, so it is a **cross-origin** `PUT` from `https://admin.pethouse.kataiga.fr` to the
+`S3_ENDPOINT` host. MinIO allows every origin by default; if `MINIO_API_CORS_ALLOW_ORIGIN` is set,
+or an ingress in front of MinIO handles CORS itself, it must allow that origin, the `PUT` method
+and the `Content-Type` header, and let the `OPTIONS` preflight through.
+
+### First administrator
+
+Sign up in the mobile app, then run `grant-admin` with that e-mail (see
+[Administrators](#administrators)) and sign in on `https://admin.pethouse.kataiga.fr`.
 
 ## Mobile releases
 

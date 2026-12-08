@@ -2253,6 +2253,35 @@ export interface components {
             /** @description The refresh token issued by register, login or a previous refresh. */
             refreshToken: string;
         };
+        TaxonNamesDto: {
+            /** @example Combattant */
+            fr?: string;
+            /** @example Siamese fighting fish */
+            en?: string;
+        };
+        WikidataTaxonCandidateDto: {
+            /** @example Q549 */
+            wikidataId: string;
+            /** @example Betta splendens */
+            scientificName: string;
+            /**
+             * @description Wikidata label in the caller's language, English when missing.
+             * @example combattant
+             */
+            label: string | null;
+            /**
+             * @description Tells homonyms apart (a genus, a species, a variety).
+             * @example espèce de poissons
+             */
+            description: string | null;
+            commonNames: components["schemas"]["TaxonNamesDto"];
+            /** @description Small rendition of the main image, served by Wikimedia Commons. */
+            previewUrl: string | null;
+            /** @description The animal already imported from this item, if any. */
+            animalSpeciesId: number | null;
+            /** @description The plant already imported from this item, if any. */
+            plantSpeciesId: number | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -6280,7 +6309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"];
+                    "application/json": components["schemas"]["WikidataTaxonCandidateDto"][];
                 };
             };
             400: {

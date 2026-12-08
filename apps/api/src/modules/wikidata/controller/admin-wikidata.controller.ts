@@ -28,7 +28,7 @@ export class AdminWikidataController {
 
   @Get('search')
   @ApiOperation({ summary: 'Search Wikidata for taxa, by scientific or common name.' })
-  @ApiOkResponse({ type: () => [WikidataTaxonCandidateDto] })
+  @ApiOkResponse({ type: [WikidataTaxonCandidateDto] })
   @ApiBadRequestResponse({ type: ErrorResponseDto })
   @ApiBadGatewayResponse({
     type: ErrorResponseDto,

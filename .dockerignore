@@ -1,4 +1,5 @@
 # Build context is the repository root (see apps/api/Dockerfile). Keep it small.
+# apps/admin/Dockerfile has its own ignore file, Dockerfile.dockerignore beside it.
 .git
 .github
 docs
@@ -15,5 +16,7 @@ docs
 # Only the manifest of the other workspaces is needed, for the lockfile check in `npm ci`.
 apps/mobile/*
 !apps/mobile/package.json
+apps/admin/*
+!apps/admin/package.json
 packages/api-client/*
 !packages/api-client/package.json

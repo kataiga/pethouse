@@ -1,0 +1,18 @@
+# Used instead of the root .dockerignore when building apps/admin/Dockerfile (BuildKit picks the
+# ignore file named after the Dockerfile). The admin bundle compiles the API client's sources.
+.git
+.github
+docs
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+**/*.md
+**/temp
+
+# Only the manifest of the API and the mobile app is needed, for the lockfile check in `npm ci`.
+apps/api/*
+!apps/api/package.json
+apps/mobile/*
+!apps/mobile/package.json

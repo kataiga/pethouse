@@ -17,12 +17,12 @@ A single GitHub monorepo on npm workspaces.
 | `apps/api` | NestJS 11 + MikroORM 6 + MySQL + BullMQ |
 | `apps/mobile` | Expo SDK 52 + React Native 0.76 + expo-router |
 | `packages/api-client` | Typed client generated from the API's OpenAPI spec |
+| `apps/admin` | React Admin 5 + Vite back-office for the catalogue, against `/api/admin` |
 | `docs/` | This file and the build plan |
-| `apps/admin` | React Admin back-office for the catalogue, against `/api/admin` |
 
 The API/app contract is the **OpenAPI spec** produced by `@nestjs/swagger` and served on
-`/docs-json`. `packages/api-client` is generated from it and committed; the mobile app imports
-from it and never hand-writes an API type.
+`/docs-json`. `packages/api-client` is generated from it and committed; the mobile app and the
+back-office import from it and never hand-write an API type.
 
 A monorepo specifically because of that contract: a schema change touches the DTO, the
 generated client and the screen, and all three belong in **one** pull request that CI validates
