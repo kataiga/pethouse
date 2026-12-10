@@ -16,6 +16,7 @@ import { HealthModule } from '@modules/health/health.module';
 import { HouseholdsModule } from '@modules/households/households.module';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
 import { ParametersModule } from '@modules/parameters/parameters.module';
+import { PhotoCreditsModule } from '@modules/photo-credits/photo-credits.module';
 import { RoutinesModule } from '@modules/routines/routines.module';
 import { SchedulerModule } from '@modules/scheduler/scheduler.module';
 import { TanksModule } from '@modules/tanks/tanks.module';
@@ -78,6 +79,7 @@ export class AppModule {
         HouseholdsModule,
         AnimalSpeciesModule,
         PlantSpeciesModule,
+        PhotoCreditsModule,
         TanksModule,
         ParametersModule,
         RoutinesModule,

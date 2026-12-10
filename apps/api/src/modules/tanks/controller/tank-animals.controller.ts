@@ -14,6 +14,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { ErrorResponseDto } from '@common/dto/error-response.dto';
+import { CatalogueImagesService } from '@core/storage/catalogue-images.service';
 import { CurrentTank } from '@core/tanks/current-tank.decorator';
 import { TankScoped } from '@core/tanks/tank-scoped.decorator';
 import { User } from '@modules/users/entity/user.entity';
@@ -34,7 +35,10 @@ import { TankAnimalsService } from '../service/tank-animals.service';
 @TankScoped()
 @Controller('tanks/:tankId/animals')
 export class TankAnimalsController {
-  constructor (private readonly tankAnimalsService: TankAnimalsService) {}
+  constructor (
+    private readonly tankAnimalsService: TankAnimalsService,
+    private readonly images: CatalogueImagesService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Animals of a tank, current ones by default.' })
@@ -46,7 +50,7 @@ export class TankAnimalsController {
   ): Promise<TankAnimalResponseDto[]> {
     const entries = await this.tankAnimalsService.list(tank, query.includeRemoved);
 
-    return entries.map((entry) => TankAnimalResponseDto.fromEntity(entry, user.preferredLanguage));
+    return entries.map((entry) => TankAnimalResponseDto.fromEntity(entry, user.preferredLanguage, this.publicUrl));
   }
 
   @Post()
@@ -58,7 +62,9 @@ export class TankAnimalsController {
     @CurrentTank() tank: Tank,
     @Body() dto: AddTankAnimalDto,
   ): Promise<TankAnimalResponseDto> {
-    return TankAnimalResponseDto.fromEntity(await this.tankAnimalsService.add(tank, dto), user.preferredLanguage);
+    const entry = await this.tankAnimalsService.add(tank, dto);
+
+    return TankAnimalResponseDto.fromEntity(entry, user.preferredLanguage, this.publicUrl);
   }
 
   @Patch(':entryId')
@@ -73,7 +79,7 @@ export class TankAnimalsController {
   ): Promise<TankAnimalResponseDto> {
     const entry = await this.tankAnimalsService.update(tank, entryId, dto);
 
-    return TankAnimalResponseDto.fromEntity(entry, user.preferredLanguage);
+    return TankAnimalResponseDto.fromEntity(entry, user.preferredLanguage, this.publicUrl);
   }
 
   @Delete(':entryId')
@@ -83,4 +89,6 @@ export class TankAnimalsController {
   async remove (@CurrentTank() tank: Tank, @Param('entryId', ParseIntPipe) entryId: number): Promise<void> {
     await this.tankAnimalsService.remove(tank, entryId);
   }
+
+  private readonly publicUrl = (key: string): string => this.images.publicUrl(key);
 }
