@@ -114,6 +114,12 @@ export function AccountScreen (): React.JSX.Element {
           variant="soft"
         />
         <Button
+          label={t('photoCredits.entry')}
+          onPress={() => router.push('/account/photo-credits')}
+          testID="account-photo-credits"
+          variant="soft"
+        />
+        <Button
           label={t('home.signOut')}
           loading={signOut.isPending}
           onPress={() => signOut.mutate()}

@@ -666,6 +666,16 @@ export const en: Catalogue<typeof fr> = {
     error: 'Your account could not be loaded.',
     saveFailed: 'That was not saved. Try again.',
   },
+  photoCredits: {
+    entry: 'Photo credits',
+    title: 'Photo credits',
+    intro: 'Most species photos come from Wikimedia Commons. Thanks to their authors.',
+    unknown: 'Author and licence not given',
+    source: 'View the source',
+    empty: 'No photos in the catalogue yet.',
+    error: 'The credits could not be loaded.',
+    more: 'Show more',
+  },
   notFound: {
     title: 'This page does not exist',
     back: 'Back to the start',

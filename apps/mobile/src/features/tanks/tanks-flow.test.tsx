@@ -271,9 +271,14 @@ describe('Tanks', () => {
     renderRouter('./app', { initialUrl: `/tanks/${tank.id}` });
 
     expect(await screen.findByText('Fougère de Java')).toBeTruthy();
+    // No photo in the catalogue for this one: a placeholder stands in.
+    expect(screen.getByTestId(`inhabitant-${mockFake.tanks.entries[0]?.id ?? 0}-photo-placeholder`)).toBeTruthy();
     expect(screen.getByText('Aucun animal pour l’instant.')).toBeTruthy();
     fireEvent.press(screen.getByTestId('animals-add'));
 
+    const betta = mockFake.tanks.species.find((species) => species.commonName === 'Combattant');
+    expect((await screen.findByTestId(`species-${betta?.id ?? 0}-photo`)).props.source)
+      .toEqual({ uri: 'http://storage.test/catalogue/animals/betta.jpg' });
     fireEvent.press(await screen.findByTestId('group-INVERTEBRATE'));
     // The previous results stay up while the filtered ones load.
     await waitFor(() => expect(screen.queryByText('Combattant') === null).toBe(true));

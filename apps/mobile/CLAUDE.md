@@ -187,6 +187,10 @@ Phase 5 scaffold is in place:
   `google-services.json` next to `app.config.ts`, which adds it only when present. Without them
   the app reports notifications as not configured instead of failing.
 
+- Species photos: inhabitants and catalogue search results show the species photo, or a fish /
+  leaf placeholder (`SpeciesThumbnail`). `/account/photo-credits` lists every catalogue photo
+  with its author, licence and source link, as the licences require.
+
 - Releases: `expo-updates` with a `fingerprint` runtime version; every push to `main` becomes an
   over-the-air update on the `preview` channel, or a new APK when the native fingerprint changed
   (`docs/deployment.md`, Mobile releases). A native resource a config plugin copies without the

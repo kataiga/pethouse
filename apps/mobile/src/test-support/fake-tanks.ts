@@ -74,12 +74,15 @@ export interface FakeEntry {
   notes: string | null;
 }
 
+type CatalogueImage = Schemas['CatalogueImageDto'];
+
 interface FakeSpecies {
   id: number;
   kind: Kind;
   scientificName: string;
   commonName: string;
   animalGroup: AnimalGroup;
+  image: CatalogueImage | null;
 }
 
 /** What the tank server needs from the rest of the fake API. */
@@ -102,17 +105,25 @@ const SEEDED_SPECIES: readonly Omit<FakeSpecies, 'id'>[] = [
     scientificName: 'Betta splendens',
     commonName: 'Combattant',
     animalGroup: 'FISH',
+    image: {
+      url: `${STORAGE_URL}catalogue/animals/betta.jpg`,
+      author: 'Henryk Niestrój',
+      license: 'CC BY 4.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Betta.jpg',
+    },
   },
   {
     kind: 'animals',
     scientificName: 'Paracheirodon innesi',
     commonName: 'Néon bleu',
+    image: null,
     animalGroup: 'FISH',
   },
   {
     kind: 'animals',
     scientificName: 'Neocaridina davidi',
     commonName: 'Crevette red cherry',
+    image: null,
     animalGroup: 'INVERTEBRATE',
   },
   {
@@ -120,11 +131,19 @@ const SEEDED_SPECIES: readonly Omit<FakeSpecies, 'id'>[] = [
     scientificName: 'Anubias barteri var. nana',
     commonName: 'Anubias nain',
     animalGroup: 'FISH',
+    // A photo whose credit was never filled in.
+    image: {
+      url: `${STORAGE_URL}catalogue/plants/anubias.jpg`,
+      author: null,
+      license: null,
+      sourceUrl: null,
+    },
   },
   {
     kind: 'plants',
     scientificName: 'Microsorum pteropus',
     commonName: 'Fougère de Java',
+    image: null,
     animalGroup: 'FISH',
   },
 ];
@@ -270,6 +289,10 @@ export class FakeTanks {
 
     if (method === 'GET' && catalogue) {
       return this.search(catalogue[1] === 'animal' ? 'animals' : 'plants', query);
+    }
+
+    if (method === 'GET' && path === '/api/photo-credits') {
+      return this.photoCredits(query);
     }
 
     const match = /^\/api\/tanks\/(\d+)(\/.*)?$/.exec(path);
@@ -581,7 +604,6 @@ export class FakeTanks {
       maxTemperatureC: null,
       minPh: null,
       maxPh: null,
-      image: null,
       wikidataId: null,
       isSystem: true,
     };
@@ -593,6 +615,7 @@ export class FakeTanks {
           id: species.id,
           scientificName: species.scientificName,
           commonName: species.commonName,
+          image: species.image,
           animalGroup: species.animalGroup,
           adultSizeCm: null,
           minTankVolumeL: null,
@@ -603,6 +626,7 @@ export class FakeTanks {
           id: species.id,
           scientificName: species.scientificName,
           commonName: species.commonName,
+          image: species.image,
           lightRequirement: null,
           growthRate: null,
           co2Required: null,
@@ -612,6 +636,32 @@ export class FakeTanks {
       page: 1,
       limit,
     });
+  }
+
+  /** Both catalogues' photos, by scientific name, paginated as the API does. */
+  private photoCredits (query: URLSearchParams): Response {
+    const page = Number(query.get('page') ?? 1);
+    const limit = Number(query.get('limit') ?? 20);
+    const credited = this.species
+      .flatMap((species) => (species.image ? [{
+        species,
+        image: species.image,
+      }] : []))
+      .sort((a, b) => a.species.scientificName.localeCompare(b.species.scientificName));
+    const body: Schemas['PhotoCreditPageDto'] = {
+      data: credited.slice((page - 1) * limit, page * limit).map(({ species, image }) => ({
+        kind: species.kind === 'animals' ? 'ANIMAL' : 'PLANT',
+        speciesId: species.id,
+        scientificName: species.scientificName,
+        commonName: species.commonName,
+        image,
+      })),
+      total: credited.length,
+      page,
+      limit,
+    };
+
+    return json(200, body);
   }
 
   private subtypeFits (subtypeId: number, tankType: TankType, householdId: number): boolean {
@@ -684,6 +734,7 @@ export class FakeTanks {
       id: entry.speciesId,
       scientificName: species?.scientificName ?? '',
       commonName: species?.commonName ?? '',
+      image: species?.image ?? null,
     };
 
     return entry.kind === 'animals'

@@ -664,6 +664,16 @@ export const fr = {
     error: 'Impossible de charger ton compte.',
     saveFailed: 'Ça n’a pas été enregistré. Réessaie.',
   },
+  photoCredits: {
+    entry: 'Crédits photos',
+    title: 'Crédits photos',
+    intro: 'Les photos des espèces viennent pour la plupart de Wikimedia Commons. Merci à leurs auteurs.',
+    unknown: 'Auteur et licence non renseignés',
+    source: 'Voir la source',
+    empty: 'Aucune photo dans le catalogue pour l’instant.',
+    error: 'Impossible de charger les crédits.',
+    more: 'Voir plus',
+  },
   notFound: {
     title: 'Cette page n’existe pas',
     back: 'Retour à l’accueil',
