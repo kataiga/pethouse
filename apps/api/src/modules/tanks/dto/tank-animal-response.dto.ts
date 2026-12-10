@@ -29,16 +29,20 @@ export class TankAnimalResponseDto {
   })
   readonly notes: string | null;
 
-  constructor (entry: TankAnimal, language: Language) {
+  constructor (entry: TankAnimal, language: Language, publicUrl: (key: string) => string) {
     this.id = entry.id;
-    this.species = new AnimalSpeciesSummaryDto(entry.species, language);
+    this.species = new AnimalSpeciesSummaryDto(entry.species, language, publicUrl);
     this.quantity = entry.quantity;
     this.addedAt = entry.addedAt;
     this.removedAt = entry.removedAt ?? null;
     this.notes = entry.notes ?? null;
   }
 
-  static fromEntity (entry: TankAnimal, language: Language): TankAnimalResponseDto {
-    return new TankAnimalResponseDto(entry, language);
+  static fromEntity (
+    entry: TankAnimal,
+    language: Language,
+    publicUrl: (key: string) => string,
+  ): TankAnimalResponseDto {
+    return new TankAnimalResponseDto(entry, language, publicUrl);
   }
 }

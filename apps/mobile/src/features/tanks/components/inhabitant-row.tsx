@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { SpeciesThumbnail } from '@/components/ui/species-thumbnail';
 import { TextField } from '@/components/ui/text-field';
 import {
   formatCalendarDate, todayCalendarDate,
@@ -55,6 +56,11 @@ export function InhabitantRow ({
         style={styles.summary}
         testID={`inhabitant-${entry.id}-toggle`}
       >
+        <SpeciesThumbnail
+          kind={'animalGroup' in entry.species ? 'animal' : 'plant'}
+          testID={`inhabitant-${entry.id}-photo`}
+          url={entry.species.image?.url ?? null}
+        />
         <View style={styles.names}>
           <AppText variant="heading">{entry.species.commonName}</AppText>
           <AppText style={styles.scientific} tone="soft" variant="caption">{entry.species.scientificName}</AppText>

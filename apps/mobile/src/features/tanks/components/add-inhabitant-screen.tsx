@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { SpeciesThumbnail } from '@/components/ui/species-thumbnail';
 import { Screen } from '@/components/ui/screen';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Surface } from '@/components/ui/surface';
@@ -179,8 +180,15 @@ export function AddInhabitantScreen ({ tankId, initialKind }: { tankId: number;
                   }]}
                   testID={`species-${hit.id}`}
                 >
-                  <AppText variant="heading">{hit.commonName}</AppText>
-                  <AppText style={styles.scientific} tone="soft" variant="caption">{hit.scientificName}</AppText>
+                  <SpeciesThumbnail
+                    kind={kind === 'animals' ? 'animal' : 'plant'}
+                    testID={`species-${hit.id}-photo`}
+                    url={hit.imageUrl}
+                  />
+                  <View style={styles.hitNames}>
+                    <AppText variant="heading">{hit.commonName}</AppText>
+                    <AppText style={styles.scientific} tone="soft" variant="caption">{hit.scientificName}</AppText>
+                  </View>
                 </Pressable>
               ))}
               {more > 0 ? <AppText tone="soft">{t('tanks.addInhabitant.more', { count: more })}</AppText> : null}
@@ -204,9 +212,15 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   hit: {
-    gap: space.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
     padding: space.md,
     borderRadius: radius.sm,
+  },
+  hitNames: {
+    flex: 1,
+    gap: space.xs,
   },
   scientific: { fontStyle: 'italic' },
   actions: {

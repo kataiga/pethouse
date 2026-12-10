@@ -13,6 +13,8 @@ export interface SpeciesHit {
   id: number;
   commonName: string;
   scientificName: string;
+  /** The catalogue photo, if the species has one. */
+  imageUrl: string | null;
 }
 
 export interface SpeciesPage {
@@ -29,13 +31,16 @@ export interface SpeciesQuery {
   animalGroup: AnimalGroup | null;
 }
 
-function toPage (page: { data: SpeciesHit[];
+type CatalogueEntry = Pick<Schemas['AnimalSpeciesResponseDto'], 'id' | 'commonName' | 'scientificName' | 'image'>;
+
+function toPage (page: { data: CatalogueEntry[];
   total: number }): SpeciesPage {
   return {
-    hits: page.data.map(({ id, commonName, scientificName }) => ({
+    hits: page.data.map(({ id, commonName, scientificName, image }) => ({
       id,
       commonName,
       scientificName,
+      imageUrl: image?.url ?? null,
     })),
     total: page.total,
   };

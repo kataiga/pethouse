@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CatalogueImageDto } from '@common/dto/catalogue-image.dto';
 import { Language } from '@common/enums/language.enum';
 import { AnimalGroup } from '@modules/animal-species/entity/animal-group.enum';
 import { AnimalSpecies } from '@modules/animal-species/entity/animal-species.entity';
@@ -17,10 +18,18 @@ export class AnimalSpeciesSummaryDto {
   @ApiProperty({ enum: AnimalGroup })
   readonly animalGroup: AnimalGroup;
 
-  constructor (species: AnimalSpecies, language: Language) {
+  @ApiProperty({
+    type: () => CatalogueImageDto,
+    nullable: true,
+    description: 'The species photo, with the credit its licence requires.',
+  })
+  readonly image: CatalogueImageDto | null;
+
+  constructor (species: AnimalSpecies, language: Language, publicUrl: (key: string) => string) {
     this.id = species.id;
     this.scientificName = species.scientificName;
     this.commonName = species.commonName(language);
     this.animalGroup = species.animalGroup;
+    this.image = CatalogueImageDto.of(species, publicUrl);
   }
 }

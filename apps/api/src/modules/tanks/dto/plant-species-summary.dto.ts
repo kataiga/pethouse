@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CatalogueImageDto } from '@common/dto/catalogue-image.dto';
 import { Language } from '@common/enums/language.enum';
 import { PlantPlacement } from '@modules/plant-species/entity/plant-traits.enum';
 import { PlantSpecies } from '@modules/plant-species/entity/plant-species.entity';
@@ -20,10 +21,18 @@ export class PlantSpeciesSummaryDto {
   })
   readonly placement: PlantPlacement | null;
 
-  constructor (species: PlantSpecies, language: Language) {
+  @ApiProperty({
+    type: () => CatalogueImageDto,
+    nullable: true,
+    description: 'The species photo, with the credit its licence requires.',
+  })
+  readonly image: CatalogueImageDto | null;
+
+  constructor (species: PlantSpecies, language: Language, publicUrl: (key: string) => string) {
     this.id = species.id;
     this.scientificName = species.scientificName;
     this.commonName = species.commonName(language);
     this.placement = species.placement ?? null;
+    this.image = CatalogueImageDto.of(species, publicUrl);
   }
 }

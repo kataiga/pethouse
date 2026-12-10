@@ -2,6 +2,8 @@ import { randomUUID } from 'crypto';
 import { INestApplication } from '@nestjs/common';
 import { MikroORM } from '@mikro-orm/mysql';
 import * as request from 'supertest';
+import { AnimalSpecies } from '../../src/modules/animal-species/entity/animal-species.entity';
+import { PlantSpecies } from '../../src/modules/plant-species/entity/plant-species.entity';
 import { User } from '../../src/modules/users/entity/user.entity';
 import {
   bearer, registerAccount, TestAccount, TestSession,
@@ -47,4 +49,36 @@ export async function createSpecies (
     id: response.body.id,
     scientificName: response.body.scientificName,
   };
+}
+
+export interface ImageCredit {
+  key: string;
+  author?: string;
+  license?: string;
+  sourceUrl?: string;
+}
+
+/**
+ * Gives a species a photo straight in the database, as the image routes would once the upload is
+ * done. For suites that read photos without testing the upload itself.
+ */
+export async function attachImage (
+  app: INestApplication,
+  kind: 'animal' | 'plant',
+  id: number,
+  credit: ImageCredit,
+): Promise<void> {
+  const values = {
+    imageKey: credit.key,
+    imageAuthor: credit.author ?? null,
+    imageLicense: credit.license ?? null,
+    imageSourceUrl: credit.sourceUrl ?? null,
+  };
+  const em = app.get(MikroORM).em.fork();
+
+  if (kind === 'animal') {
+    await em.nativeUpdate(AnimalSpecies, { id }, values);
+  } else {
+    await em.nativeUpdate(PlantSpecies, { id }, values);
+  }
 }
