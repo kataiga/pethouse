@@ -442,6 +442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/photo-credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every catalogue photo with its author, licence and source, by scientific name. */
+        get: operations["PhotoCreditsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tank-subtypes": {
         parameters: {
             query?: never;
@@ -1523,6 +1540,32 @@ export interface components {
             /** @example 7.5 */
             maxPh?: number | null;
         };
+        PhotoCreditDto: {
+            /** @enum {string} */
+            kind: "ANIMAL" | "PLANT";
+            /** @example 12 */
+            speciesId: number;
+            /** @example Betta splendens */
+            scientificName: string;
+            /**
+             * @description Common name in the caller's language, English as fallback, scientific name as last resort.
+             * @example Combattant
+             */
+            commonName: string;
+            image: components["schemas"]["CatalogueImageDto"];
+        };
+        PhotoCreditPageDto: {
+            data: components["schemas"]["PhotoCreditDto"][];
+            /**
+             * @description Matching items across every page.
+             * @example 137
+             */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            limit: number;
+        };
         TankSubtypeResponseDto: {
             /** @example 3 */
             id: number;
@@ -1648,6 +1691,8 @@ export interface components {
             commonName: string;
             /** @enum {string} */
             animalGroup: "FISH" | "INVERTEBRATE" | "REPTILE" | "AMPHIBIAN" | "ARTHROPOD";
+            /** @description The species photo, with the credit its licence requires. */
+            image: components["schemas"]["CatalogueImageDto"] | null;
         };
         TankAnimalResponseDto: {
             /** @example 3 */
@@ -1697,6 +1742,8 @@ export interface components {
             commonName: string;
             /** @enum {string|null} */
             placement: "FOREGROUND" | "MIDGROUND" | "BACKGROUND" | "FLOATING" | "EPIPHYTE" | null;
+            /** @description The species photo, with the credit its licence requires. */
+            image: components["schemas"]["CatalogueImageDto"] | null;
         };
         TankPlantResponseDto: {
             /** @example 3 */
@@ -3999,6 +4046,36 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PhotoCreditsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoCreditPageDto"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
