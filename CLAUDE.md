@@ -114,6 +114,7 @@ GitHub Actions, path-filtered per workspace:
 | `.github/workflows/api.yml` | `apps/api/**` | lint, build, unit tests, e2e against real MySQL + Redis, OpenAPI spec artefact |
 | `.github/workflows/mobile.yml` | `apps/mobile/**` | lint, typecheck, unit tests; on `main`, an over-the-air update or a new APK (`docs/deployment.md`) |
 | `.github/workflows/admin.yml` | `apps/admin/**`, `packages/api-client/**` | lint, typecheck, unit tests, nginx image (pushed to GHCR from `main`) |
+| `.github/workflows/release.yml` | tags `api/vX.Y.Z`, `admin/vX.Y.Z` | adds the version to the image `main` already published for that app, and a GitHub release (`docs/deployment.md`, Versions) |
 | `.github/workflows/contract.yml` | manual for now | regenerates the client from the live API and fails if it differs from what is committed |
 
 The workflows are **already committed and describe the target state**. They go green as the
