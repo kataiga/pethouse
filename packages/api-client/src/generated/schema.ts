@@ -983,6 +983,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/households/{householdId}/completions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Routines done in a time range across the household, in completion order.
+         * @description What the app's calendar shows. Only routines with `showInCalendar` count; paused ones keep their past completions. The range is `[from, to)` on the completion instant.
+         */
+        get: operations["HouseholdCompletionsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/households/{householdId}/occurrences": {
         parameters: {
             query?: never;
@@ -2090,6 +2110,8 @@ export interface components {
              */
             timezone: string;
             isActive: boolean;
+            /** @description Whether its completions appear on the household calendar. */
+            showInCalendar: boolean;
             /** @example 60 */
             reminderRepeatMinutes: number | null;
             /** @example 3 */
@@ -2119,6 +2141,11 @@ export interface components {
             dtstart: string;
             /** @default true */
             isActive?: boolean;
+            /**
+             * @description Whether its completions appear on the household calendar.
+             * @default true
+             */
+            showInCalendar?: boolean;
             /**
              * @description Minutes between reminders while nobody acts. Null or absent: no escalation.
              * @example 60
@@ -2173,6 +2200,8 @@ export interface components {
              */
             dtstart?: string;
             isActive?: boolean;
+            /** @description Whether its completions appear on the household calendar. */
+            showInCalendar?: boolean;
             reminderRepeatMinutes?: number | null;
             reminderMaxRepeats?: number;
         };
@@ -6058,6 +6087,58 @@ export interface operations {
             };
             /** @description The occurrence was done. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    HouseholdCompletionsController_list: {
+        parameters: {
+            query: {
+                /** @description Start of the range, included. The range spans at most 92 days. */
+                from: string;
+                /** @description End of the range, excluded. */
+                to: string;
+            };
+            header?: never;
+            path: {
+                /** @description Household id; 404 when the caller is not a member. */
+                householdId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdOccurrenceResponseDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unknown household, or the caller is not a member. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
