@@ -3,6 +3,8 @@ name: api
 on:
   push:
     branches: [main]
+    # .github/scripts/app-image.sh repeats these paths to find which commit built the image a
+    # version tag names: keep both lists the same.
     paths:
       - 'apps/api/**'
       - 'package.json'

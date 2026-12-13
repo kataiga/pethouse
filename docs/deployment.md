@@ -13,11 +13,39 @@ ghcr.io/kataiga/pethouse-api:<commit SHA>
 - Built by the `image` job of `.github/workflows/api.yml` for `linux/amd64` and `linux/arm64`,
   on every run of that workflow; **pushed only from `main`**, after lint, build, unit and e2e
   tests passed. The job summary prints the published reference.
-- Tagged by the full commit SHA only. There is no `latest`: a deployment names the exact commit.
+- Tagged by the full commit SHA, and by a version number once one is cut (see [Versions](#versions)).
+  There is no `latest`: a deployment names an exact image.
 - Runs as the non-root `node` user from `/app/apps/api`, listens on `PORT` (3000 by default),
   needs no writable path besides the system temp directory.
 - The package is private by default on GHCR: either make it public in the package settings, or
   give the cluster an image pull secret with `read:packages`.
+
+## Versions
+
+Every image `main` publishes is tagged by its commit SHA. To give one a version number, push a
+tag named after the app:
+
+```
+git tag api/v1.3.0 origin/main && git push origin api/v1.3.0
+git tag admin/v0.4.0 origin/main && git push origin admin/v0.4.0
+```
+
+or create a release with that tag from the GitHub Releases page. `.github/workflows/release.yml`
+then tags the image `ghcr.io/kataiga/pethouse-api:v1.3.0` (or `pethouse-admin:v0.4.0`) and
+publishes a GitHub release listing the changes to that app since its previous version.
+
+- **The API and the back-office are numbered separately.** A version only moves its own image.
+- **Nothing is rebuilt.** Each workflow only runs, and so only publishes an image, when its paths
+  change: the version goes to the image of the last commit, at or before the tagged one, that
+  built it (`.github/scripts/app-image.sh`). It is the very image already published under that
+  commit's SHA, both platforms included.
+- **Tagged right after a merge**, the image may still be building: the workflow waits for it, up
+  to 30 minutes. If the commit's image was never published (its workflow failed), the release
+  fails and says which commit to look at.
+- **A version never moves.** The workflow refuses a version that already exists, and a tag that
+  is not on `main`.
+- **Compatibility between the two is not checked.** When a back-office version needs a newer
+  API, say so in its release notes, and deploy the API first.
 
 ## Release steps
 
@@ -166,7 +194,8 @@ ghcr.io/kataiga/pethouse-admin:<commit SHA>
 ```
 
 - Built by the `image` job of `.github/workflows/admin.yml` for `linux/amd64` and `linux/arm64`,
-  **pushed only from `main`** after lint, typecheck and tests passed, tagged by commit SHA only.
+  **pushed only from `main`** after lint, typecheck and tests passed, tagged by commit SHA and,
+  once one is cut, by a version number of its own (see [Versions](#versions)).
 - Static files served by nginx as an unprivileged user on port **8080**. `GET /healthz` → `200`
   for both probes. Nothing to configure: no environment variable, no secret.
 - Deploy it whenever a new tag is published; it does not need to move in step with the API as
