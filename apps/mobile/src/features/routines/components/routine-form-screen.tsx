@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { Screen } from '@/components/ui/screen';
 import { Surface } from '@/components/ui/surface';
+import { Toggle } from '@/components/ui/toggle';
 import { TextField } from '@/components/ui/text-field';
 import { useTank } from '@/features/tanks/hooks/use-tanks';
 import { todayCalendarDate } from '@/lib/i18n/format';
@@ -108,6 +109,18 @@ function RoutineForm ({
           })}
           remind={draft.remind}
         />
+      </Surface>
+      <Surface>
+        <Toggle
+          label={t('routines.form.showInCalendar')}
+          onChange={(showInCalendar) => setDraft({
+            ...draft,
+            showInCalendar,
+          })}
+          testID="routine-show-in-calendar"
+          value={draft.showInCalendar}
+        />
+        <AppText tone="soft" variant="caption">{t('routines.form.showInCalendarHint')}</AppText>
       </Surface>
       {error ? (
         <AppText tone="ambre">

@@ -69,6 +69,7 @@ export const en: Catalogue<typeof fr> = {
   },
   tabs: {
     today: 'Today',
+    calendar: 'Calendar',
     tanks: 'Tanks',
     household: 'Household',
     account: 'Account',
@@ -87,6 +88,19 @@ export const en: Catalogue<typeof fr> = {
     skip: 'Skip',
     conflict: 'Someone else already took care of it.',
     failed: 'That did not work. Check your connection and try again.',
+  },
+  calendar: {
+    eyebrow: 'Calendar',
+    previous: 'Previous month',
+    next: 'Next month',
+    error: 'The calendar could not be loaded.',
+    noHousehold: 'Join or create a household to see its calendar.',
+    emptyMonth: 'No routine done this month.',
+    emptyDay: 'Nothing done that day.',
+    hint: 'Tap a day to see only that one.',
+    dayDone: '{{day}}, routines done: {{count}}',
+    where: '{{time}} · {{tank}}',
+    by: 'Done by {{name}}',
   },
   tanks: {
     title: 'Tanks',
@@ -448,6 +462,8 @@ export const en: Catalogue<typeof fr> = {
       nameRequired: 'A name is required.',
       rejected: 'This rule produces no occurrence from that date.',
       failed: 'Saving failed. Check your connection and try again.',
+      showInCalendar: 'Show on the calendar',
+      showInCalendarHint: 'Each time it is done shows on the household calendar.',
     },
     recurrence: {
       title: 'Recurrence',

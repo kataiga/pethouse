@@ -171,7 +171,7 @@ A system set of definitions is seeded; a household may also create its own defin
 ```
 routine_templates     id, tank_type, name_key, default_rrule, description_key, is_system
 routines              id, tank_id, name, description, rrule, dtstart,
-                      is_active, created_by_id,
+                      is_active, show_in_calendar, created_by_id,
                       reminder_repeat_minutes (nullable), reminder_max_repeats
 routine_occurrences   id, routine_id, scheduled_for,
                       status (PENDING|DONE|SKIPPED|MISSED),
@@ -187,6 +187,9 @@ Rules:
   Completing a task late does not shift the schedule.
 - Completion history is `completed_at` + `completed_by_id` — "who did what, when" is a
   first-class query.
+- `show_in_calendar` (true by default) picks the routines whose completions the household
+  calendar shows (`GET /households/:id/completions`). It is a display filter: unticking it hides
+  the routine's past completions, ticking it again brings them back. Paused routines keep theirs.
 - Reminder escalation is configured **per routine** in the app (`reminder_repeat_minutes`,
   `reminder_max_repeats`), not globally.
 - `routine_templates` powers the suggested routines offered when a tank is created, filtered

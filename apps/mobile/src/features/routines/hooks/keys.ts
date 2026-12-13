@@ -12,3 +12,13 @@ export const historyKey = (tankId: number): readonly unknown[] => ['tanks', tank
 export const todayKeyPrefix = ['today'] as const;
 
 export const todayKey = (householdId: number): readonly unknown[] => [...todayKeyPrefix, householdId];
+
+/** Every household's calendar months: a completion, or a routine's flag or name changing, moves them. */
+export const calendarKeyPrefix = ['calendar'] as const;
+
+/** One month, `YYYY-MM`, of a household's calendar. */
+export const calendarKey = (householdId: number, month: string): readonly unknown[] => [
+  ...calendarKeyPrefix,
+  householdId,
+  month,
+];

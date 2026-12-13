@@ -82,3 +82,19 @@ export function formatDayHeading (calendarDate: string, language: string): strin
     month: 'long',
   });
 }
+
+/** A `YYYY-MM` month as a title: « décembre 2026 ». */
+export function formatMonth (month: string, language: string): string {
+  return dateFromCalendar(`${month}-01`).toLocaleDateString(language, {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+/** The days of the week from Monday, as one-letter column headings: « L M M J V S D ». */
+export function weekdayInitials (language: string): string[] {
+  // 5 January 2026 is a Monday.
+  return Array.from({ length: 7 }, (_, index) => new Date(2026, 0, 5 + index).toLocaleDateString(language, {
+    weekday: 'narrow',
+  }));
+}

@@ -29,6 +29,8 @@ export interface RoutineDraft {
   remind: boolean;
   reminderEvery: ReminderInterval;
   reminderMax: number;
+  /** Whether its completions appear on the household calendar. */
+  showInCalendar: boolean;
 }
 
 function ruleFrom (rrule: string, dtstart: string): RuleDraft {
@@ -66,6 +68,7 @@ export function blankDraft (today: Date, startDate: string): RoutineDraft {
     },
     startDate,
     ...NO_REMINDERS,
+    showInCalendar: true,
   };
 }
 
@@ -77,6 +80,7 @@ export function draftFromTemplate (rrule: string, name: string, description: str
     rule: ruleFrom(rrule, `${startDate}T09:00`),
     startDate,
     ...NO_REMINDERS,
+    showInCalendar: true,
   };
 }
 
@@ -89,6 +93,7 @@ export function draftFromRoutine (routine: Routine): RoutineDraft {
     remind: routine.reminderRepeatMinutes !== null,
     reminderEvery: nearestInterval(routine.reminderRepeatMinutes ?? 60),
     reminderMax: routine.reminderMaxRepeats > 0 ? routine.reminderMaxRepeats : 3,
+    showInCalendar: routine.showInCalendar,
   };
 }
 
@@ -117,7 +122,7 @@ export function scheduleOf (draft: RoutineDraft): Schedule | { error: Recurrence
 }
 
 export type RoutineBody = Schemas['CreateRoutineDto'] & Required<Pick<Schemas['CreateRoutineDto'],
-  'description' | 'reminderRepeatMinutes' | 'reminderMaxRepeats'>>;
+  'description' | 'reminderRepeatMinutes' | 'reminderMaxRepeats' | 'showInCalendar'>>;
 
 export type RoutineFormResult = { ok: true;
   body: RoutineBody } | { ok: false;
@@ -147,6 +152,7 @@ export function validateRoutine (draft: RoutineDraft): RoutineFormResult {
       ...schedule,
       reminderRepeatMinutes: draft.remind ? draft.reminderEvery : null,
       reminderMaxRepeats: draft.remind ? Math.min(Math.max(draft.reminderMax, 1), MAX_REMINDERS) : 0,
+      showInCalendar: draft.showInCalendar,
     },
   };
 }

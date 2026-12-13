@@ -5,7 +5,7 @@ import {
 import type { Schemas } from '@pethouse/api-client';
 import { api } from '@/lib/api/client';
 import {
-  historyKey, routineKey, routinesKey, todayKeyPrefix,
+  calendarKeyPrefix, historyKey, routineKey, routinesKey, todayKeyPrefix,
 } from './keys';
 
 export type Occurrence = Schemas['OccurrenceResponseDto'];
@@ -114,6 +114,7 @@ export function useActOnOccurrence (): UseMutationResult<Occurrence, OccurrenceE
       queryClient.invalidateQueries({ queryKey: routinesKey(tankId) }),
       queryClient.invalidateQueries({ queryKey: historyKey(tankId) }),
       queryClient.invalidateQueries({ queryKey: todayKeyPrefix }),
+      queryClient.invalidateQueries({ queryKey: calendarKeyPrefix }),
     ]),
   });
 }

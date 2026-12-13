@@ -67,6 +67,7 @@ export const fr = {
   },
   tabs: {
     today: 'Aujourd’hui',
+    calendar: 'Calendrier',
     tanks: 'Bacs',
     household: 'Foyer',
     account: 'Compte',
@@ -85,6 +86,19 @@ export const fr = {
     skip: 'Passer',
     conflict: 'Quelqu’un d’autre s’en est déjà occupé.',
     failed: 'Ça n’a pas marché. Vérifie ta connexion et réessaie.',
+  },
+  calendar: {
+    eyebrow: 'Calendrier',
+    previous: 'Mois précédent',
+    next: 'Mois suivant',
+    error: 'Impossible de charger le calendrier.',
+    noHousehold: 'Rejoins ou crée un foyer pour voir son calendrier.',
+    emptyMonth: 'Aucune routine faite ce mois-ci.',
+    emptyDay: 'Rien de fait ce jour-là.',
+    hint: 'Touche un jour pour ne voir que celui-ci.',
+    dayDone: '{{day}}, routines faites : {{count}}',
+    where: '{{time}} · {{tank}}',
+    by: 'Fait par {{name}}',
   },
   tanks: {
     title: 'Bacs',
@@ -446,6 +460,8 @@ export const fr = {
       nameRequired: 'Le nom est obligatoire.',
       rejected: 'Cette règle ne produit aucune échéance à partir de cette date.',
       failed: 'L’enregistrement a échoué. Vérifie ta connexion et réessaie.',
+      showInCalendar: 'Afficher au calendrier',
+      showInCalendarHint: 'Les fois où elle est faite apparaissent dans le calendrier du foyer.',
     },
     recurrence: {
       title: 'Récurrence',

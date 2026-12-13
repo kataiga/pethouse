@@ -34,6 +34,8 @@ export default function TabsLayout (): React.JSX.Element {
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.today'),
         tabBarIcon: icon('sunny-outline') }} />
+      <Tabs.Screen name="calendar" options={{ title: t('tabs.calendar'),
+        tabBarIcon: icon('calendar-outline') }} />
       <Tabs.Screen name="tanks" options={{ title: t('tabs.tanks'),
         tabBarIcon: icon('water-outline') }} />
       <Tabs.Screen name="household" options={{ title: t('tabs.household'),
