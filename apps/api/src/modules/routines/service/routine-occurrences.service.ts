@@ -83,6 +83,13 @@ export class RoutineOccurrencesService {
     return this.occurrences.findForHousehold(householdId, start, end);
   }
 
+  /** What the household calendar shows: routines done in `[from, to)`, 92 days at most. */
+  listCompletions (householdId: number, from: string, to: string): Promise<RoutineOccurrence[]> {
+    const { start, end } = listRange(from, to);
+
+    return this.occurrences.findCompletedForHousehold(householdId, start, end);
+  }
+
   async history (
     tank: Tank,
     routineId: number | undefined,

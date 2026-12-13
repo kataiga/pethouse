@@ -36,6 +36,9 @@ export class RoutineResponseDto {
   @ApiProperty()
   readonly isActive: boolean;
 
+  @ApiProperty({ description: 'Whether its completions appear on the household calendar.' })
+  readonly showInCalendar: boolean;
+
   @ApiProperty({
     nullable: true,
     type: Number,
@@ -69,6 +72,7 @@ export class RoutineResponseDto {
     this.dtstart = routine.dtstart;
     this.timezone = view.timezone;
     this.isActive = routine.isActive;
+    this.showInCalendar = routine.showInCalendar;
     this.reminderRepeatMinutes = routine.reminderRepeatMinutes ?? null;
     this.reminderMaxRepeats = routine.reminderMaxRepeats;
     this.nextOccurrenceAt = view.nextOccurrenceAt?.toISOString() ?? null;

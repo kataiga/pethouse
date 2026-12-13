@@ -61,6 +61,11 @@ export class UpdateRoutineDto {
   @IsBoolean()
   isActive?: boolean;
 
+  @ApiPropertyOptional({ description: 'Whether its completions appear on the household calendar.' })
+  @IsOptional()
+  @IsBoolean()
+  showInCalendar?: boolean;
+
   @ApiPropertyOptional({
     nullable: true,
     type: Number,
