@@ -62,6 +62,11 @@ publishes a GitHub release listing the changes to that app since its previous ve
    through the admin routes, and a migration never touches it. Both steps are idempotent; a second run reports
    `Schema already up to date` and changes nothing. Exits non-zero on failure.
 
+   The API checks this at boot: with a migration pending it logs `PendingMigrationsError`, names
+   the migrations, and exits with code 1 before listening. A rollout that skipped this step stops
+   on crash-looping new pods while the old ones keep serving, instead of answering 500 on every
+   query that touches a new column.
+
 2. **Roll out** the API pods. Every replica may run the scheduler: jobs are taken by one worker
    each and occurrences are claimed in the database, so a notification is never sent twice.
 

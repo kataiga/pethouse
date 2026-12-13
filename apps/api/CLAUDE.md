@@ -152,7 +152,9 @@ setup below are in place. No domain module exists yet; the first one lands in Ph
 - Migrations in the runtime image: `node dist/commands/migrate` (`npm run migrate` locally after a
   build) applies pending migrations then refreshes the reference data, with the API's `DB_*`
   variables and neither ts-node nor `@mikro-orm/cli`. The cluster runs it once per release, before
-  the new pods (a Job or a PreSync hook). Deployment, image and variables: `/docs/deployment.md`.
+  the new pods (a Job or a PreSync hook). `main.ts` refuses to start while a migration is pending
+  (`src/bootstrap/schema-check.ts`); the e2e suite and the OpenAPI dump do not run that check.
+  Deployment, image and variables: `/docs/deployment.md`.
 - The species catalogue is **not seeded**: it is written through `/api/admin/*-species`, behind
   `AdminGuard` (`users.is_admin`, granted by `node dist/commands/grant-admin <email>`). E2E tests
   create the species they need through those routes, with a unique letters-only suffix
