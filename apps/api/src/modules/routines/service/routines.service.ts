@@ -61,6 +61,7 @@ export class RoutinesService {
       rrule: schedule.rrule,
       dtstart: schedule.dtstart,
       isActive: dto.isActive ?? true,
+      showInCalendar: dto.showInCalendar ?? true,
       createdBy: user,
       reminderRepeatMinutes: dto.reminderRepeatMinutes ?? null,
       reminderMaxRepeats: dto.reminderMaxRepeats ?? 0,
@@ -92,6 +93,10 @@ export class RoutinesService {
 
     if (dto.isActive !== undefined) {
       routine.isActive = dto.isActive;
+    }
+
+    if (dto.showInCalendar !== undefined) {
+      routine.showInCalendar = dto.showInCalendar;
     }
 
     if (dto.reminderRepeatMinutes !== undefined) {

@@ -11,6 +11,7 @@ const ROUTINE: Routine = {
   dtstart: '2026-11-02T08:00',
   timezone: 'Europe/Paris',
   isActive: true,
+  showInCalendar: false,
   reminderRepeatMinutes: 45,
   reminderMaxRepeats: 2,
   nextOccurrenceAt: null,
@@ -35,6 +36,7 @@ describe('routine form', () => {
         dtstart: '2026-11-03T10:00',
         reminderRepeatMinutes: null,
         reminderMaxRepeats: 0,
+        showInCalendar: true,
       },
     });
   });
@@ -56,12 +58,13 @@ describe('routine form', () => {
     });
   });
 
-  it('reads reminders back, snapping an odd interval to the nearest offered one', () => {
+  it('reads reminders and the calendar flag back, snapping an odd interval to the nearest offered one', () => {
     expect(draftFromRoutine(ROUTINE)).toMatchObject({
       remind: true,
       reminderEvery: 30,
       reminderMax: 2,
       startDate: '2026-11-02',
+      showInCalendar: false,
     });
     expect(validateRoutine(draftFromRoutine(ROUTINE))).toMatchObject({
       ok: true,
@@ -69,6 +72,7 @@ describe('routine form', () => {
         reminderRepeatMinutes: 30,
         reminderMaxRepeats: 2,
         description: null,
+        showInCalendar: false,
       },
     });
   });

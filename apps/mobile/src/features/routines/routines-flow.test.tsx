@@ -103,6 +103,7 @@ describe('Routines', () => {
       dtstart: `${todayCalendarDate()}T00:00`,
       reminderRepeatMinutes: 30,
       reminderMaxRepeats: 4,
+      showInCalendar: true,
     });
     expect(await screen.findByText('Relance toutes les 30 min, 4 fois au plus')).toBeTruthy();
     expect((await screen.findAllByTestId(/^occurrence-\d+-done$/)).length).toBeGreaterThan(0);
@@ -196,13 +197,17 @@ describe('Routines', () => {
     answerAlerts('Modifier');
     fireEvent.press(screen.getByTestId('routine-actions'));
     fireEvent.changeText(await screen.findByTestId('routine-name'), 'Vitres et couvercle');
+    expect(screen.getByTestId('routine-show-in-calendar').props.value).toBe(true);
+    fireEvent(screen.getByTestId('routine-show-in-calendar'), 'valueChange', false);
     fireEvent.press(screen.getByTestId('routine-submit'));
     expect(await screen.findByText('Vitres et couvercle')).toBeTruthy();
     expect(screen).toHavePathname(`/tanks/${tank.id}/routines/${routine.id}`);
     expect(lastBody('PATCH', /\/routines\/\d+$/)).toMatchObject({
       name: 'Vitres et couvercle',
       rrule: 'FREQ=WEEKLY;BYDAY=WE;BYHOUR=19;BYMINUTE=0',
+      showInCalendar: false,
     });
+    expect(routine.showInCalendar).toBe(false);
 
     answerAlerts();
     fireEvent.press(screen.getByTestId('routine-actions'));

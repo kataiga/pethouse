@@ -16,6 +16,7 @@ describe('RoutineOccurrencesService', () => {
     deletePendingFrom: jest.fn(),
     findForRoutine: jest.fn(),
     findForHousehold: jest.fn(),
+    findCompletedForHousehold: jest.fn(),
     findHistory: jest.fn(),
     getEntityManager: () => em,
   };
@@ -151,6 +152,23 @@ describe('RoutineOccurrencesService', () => {
         3,
         new Date('2026-11-01T00:00:00Z'),
         new Date('2026-11-08T00:00:00Z'),
+      );
+    });
+  });
+
+  describe('listCompletions', () => {
+    it('rejects an inverted or too wide range and passes a valid one through', async () => {
+      expect(() => service.listCompletions(3, '2026-11-10T00:00:00Z', '2026-11-01T00:00:00Z'))
+        .toThrow(BadRequestException);
+      expect(() => service.listCompletions(3, '2026-01-01T00:00:00Z', '2026-12-01T00:00:00Z'))
+        .toThrow(BadRequestException);
+
+      await service.listCompletions(3, '2026-10-31T23:00:00Z', '2026-11-30T23:00:00Z');
+
+      expect(occurrences.findCompletedForHousehold).toHaveBeenCalledWith(
+        3,
+        new Date('2026-10-31T23:00:00Z'),
+        new Date('2026-11-30T23:00:00Z'),
       );
     });
   });

@@ -176,6 +176,11 @@ Phase 5 scaffold is in place:
 
 - Today tab: open occurrences of the household (`GET /households/:id/occurrences`), grouped in
   `today-groups.ts` into overdue, today and the next days in the household's zone.
+- Calendar tab: the routines done in a month across the household (`GET /households/:id/completions`),
+  for the routines whose form has "show on the calendar" on. `month-grid.ts` lays out Monday-first
+  weeks and files completions under the household's day; the query asks for the month in UTC with
+  a day of margin on each side. Completing, skipping, editing or deleting a routine invalidates
+  the `['calendar']` and `['today']` keys.
 - Notifications: `src/lib/notifications/` holds the pure parts (`responses.ts` turns a tap into
   open or complete, accepting only routine deep links; `registration.ts` never asks for the
   permission on its own) and the native ones (`native-platform.ts`, `setup.ts` with the

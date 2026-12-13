@@ -57,6 +57,14 @@ export class CreateRoutineDto {
   isActive?: boolean;
 
   @ApiPropertyOptional({
+    default: true,
+    description: 'Whether its completions appear on the household calendar.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  showInCalendar?: boolean;
+
+  @ApiPropertyOptional({
     example: 60,
     nullable: true,
     type: Number,

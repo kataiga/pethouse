@@ -42,6 +42,10 @@ export class Routine {
   @Property()
   isActive: boolean & Opt = true;
 
+  /** Whether its completions appear on the household calendar. A display filter: nothing is dropped. */
+  @Property()
+  showInCalendar: boolean & Opt = true;
+
   @ManyToOne(() => User)
   createdBy!: User;
 

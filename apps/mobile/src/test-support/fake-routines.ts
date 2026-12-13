@@ -29,6 +29,7 @@ export interface FakeRoutine {
   rrule: string;
   dtstart: string;
   isActive: boolean;
+  showInCalendar: boolean;
   reminderRepeatMinutes: number | null;
   reminderMaxRepeats: number;
   createdBy: number;
@@ -172,6 +173,7 @@ export class FakeRoutines {
       tankId,
       description: null,
       isActive: true,
+      showInCalendar: true,
       reminderRepeatMinutes: null,
       reminderMaxRepeats: 0,
       ...fields,
@@ -197,8 +199,12 @@ export class FakeRoutines {
     return occurrence;
   }
 
-  /** `/occurrences` under a household the caller belongs to: the Today view. */
+  /** `/occurrences` and `/completions` under a household the caller belongs to: Today and the calendar. */
   routeHousehold (method: string, householdId: number, rest: string, query: URLSearchParams): Response | null {
+    if (method === 'GET' && rest === '/completions') {
+      return this.completions(householdId, query);
+    }
+
     if (method !== 'GET' || rest !== '/occurrences') {
       return null;
     }
@@ -222,6 +228,35 @@ export class FakeRoutines {
     });
 
     return json(200, rows.sort((a, b) => a.scheduledFor.localeCompare(b.scheduledFor)));
+  }
+
+  /** Done occurrences of calendar routines, paused ones included, completed in `[from, to)`. */
+  private completions (householdId: number, query: URLSearchParams): Response {
+    const from = Date.parse(query.get('from') ?? '');
+    const to = Date.parse(query.get('to') ?? '');
+
+    if (Number.isNaN(from) || Number.isNaN(to) || from > to || to - from > 92 * DAY_MS) {
+      return error(400, 'Invalid range');
+    }
+
+    const rows = this.occurrences.flatMap((occurrence) => {
+      const routine = this.routines.find((candidate) => candidate.id === occurrence.routineId);
+      const tank = routine ? this.host.tank(routine.tankId) : null;
+      const time = Date.parse(occurrence.completedAt ?? '');
+
+      return routine && tank && routine.showInCalendar && tank.householdId === householdId
+        && occurrence.status === 'DONE' && time >= from && time < to
+        ? [{
+          ...this.occurrenceView(occurrence),
+          tank: {
+            id: routine.tankId,
+            name: tank.name,
+          },
+        }]
+        : [];
+    });
+
+    return json(200, rows.sort((a, b) => (a.completedAt ?? '').localeCompare(b.completedAt ?? '')));
   }
 
   route (method: string, path: string, query: URLSearchParams, fields: Fields, userId: number): Response | null {
@@ -339,6 +374,9 @@ export class FakeRoutines {
       rrule,
       dtstart,
       isActive: typeof fields.isActive === 'boolean' ? fields.isActive : current?.isActive ?? true,
+      showInCalendar: typeof fields.showInCalendar === 'boolean'
+        ? fields.showInCalendar
+        : current?.showInCalendar ?? true,
       reminderRepeatMinutes: 'reminderRepeatMinutes' in fields
         ? number(fields.reminderRepeatMinutes)
         : current?.reminderRepeatMinutes ?? null,
@@ -455,6 +493,7 @@ export class FakeRoutines {
       dtstart: routine.dtstart,
       timezone: FAKE_ROUTINE_ZONE,
       isActive: routine.isActive,
+      showInCalendar: routine.showInCalendar,
       reminderRepeatMinutes: routine.reminderRepeatMinutes,
       reminderMaxRepeats: routine.reminderMaxRepeats,
       nextOccurrenceAt: next === undefined ? null : new Date(next).toISOString(),

@@ -68,6 +68,30 @@ export class RoutineOccurrenceRepository extends EntityRepository<RoutineOccurre
     });
   }
 
+  /**
+   * Done occurrences of the household's calendar routines completed in `[from, to)`, paused routines
+   * included, with their routine and tank, in completion order.
+   */
+  findCompletedForHousehold (householdId: number, from: Date, to: Date): Promise<RoutineOccurrence[]> {
+    return this.find({
+      routine: {
+        showInCalendar: true,
+        tank: { household: householdId },
+      },
+      status: OccurrenceStatus.DONE,
+      completedAt: {
+        $gte: from,
+        $lt: to,
+      },
+    }, {
+      populate: ['routine', 'routine.tank', 'completedBy'],
+      orderBy: {
+        completedAt: 'asc',
+        id: 'asc',
+      },
+    });
+  }
+
   /** Occurrences somebody acted on or that were missed, newest first. */
   findHistory (
     tankId: number,

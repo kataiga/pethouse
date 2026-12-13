@@ -7,7 +7,7 @@ import type {
   Routine, RoutineBody,
 } from '../routine-form';
 import {
-  historyKey, routineKey, routinesKey,
+  calendarKeyPrefix, historyKey, routineKey, routinesKey, todayKeyPrefix,
 } from './keys';
 
 export type { Routine } from '../routine-form';
@@ -83,7 +83,11 @@ export function useCreateRoutine (tankId: number): UseMutationResult<Routine, Ro
 
       return data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: routinesKey(tankId) }),
+    // A new routine plans occurrences the Today list shows.
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: routinesKey(tankId) }),
+      queryClient.invalidateQueries({ queryKey: todayKeyPrefix }),
+    ]),
   });
 }
 
@@ -112,8 +116,13 @@ UseMutationResult<Routine, RoutineError, Schemas['UpdateRoutineDto']> {
     onSuccess: (routine) => {
       queryClient.setQueryData(routineKey(tankId, routineId), routine);
 
-      // A new rule, start or active flag re-plans the occurrences ahead.
-      return queryClient.invalidateQueries({ queryKey: routinesKey(tankId) });
+      // A new rule, start or active flag re-plans the occurrences ahead; the name and the
+      // calendar flag change what Today and the calendar show.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: routinesKey(tankId) }),
+        queryClient.invalidateQueries({ queryKey: todayKeyPrefix }),
+        queryClient.invalidateQueries({ queryKey: calendarKeyPrefix }),
+      ]);
     },
   });
 }
@@ -143,6 +152,8 @@ export function useDeleteRoutine (tankId: number, routineId: number): UseMutatio
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: routinesKey(tankId) }),
         queryClient.invalidateQueries({ queryKey: historyKey(tankId) }),
+        queryClient.invalidateQueries({ queryKey: todayKeyPrefix }),
+        queryClient.invalidateQueries({ queryKey: calendarKeyPrefix }),
       ]);
     },
   });
